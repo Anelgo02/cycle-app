@@ -12,5 +12,5 @@
 - **Slice 1**: Supabase Auth + Onboarding Privacy-First + Repository contratto/offline per profili.
 - **Slice 2**: Tracking Ciclo & Diario Privato (`diary_entries`, sintomi, UI calendario/diario).
 - **Slice 3**: Goal sincronizzati con le fasi del ciclo (adattamento gentile basato su energia/fase).
-- **Slice 4**: Cerchie ristrette & amiche invitate (inviti revocabili, proiezione selettiva, reazioni empatiche).
+- **Slice 4**: Cerchie ristrette & amiche invitate (inviti revocabili, proiezione selettiva, reazioni empatiche, **cuore di supporto** quando un'amica condivide la fase mestruale con notifica e animazione cuore dedicata per chi lo riceve, senza contatori pubblici).
 - **Slice 5**: Community anonima basata sulle fasi (pseudonimi effimeri, segnalazione, reazioni non tossiche).

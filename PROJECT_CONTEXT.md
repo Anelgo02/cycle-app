@@ -52,6 +52,7 @@ Applicazione mobile/web per le donne dedicata a:
   - Tabella `cycle_goals`, suggerimenti energetici per fase e completamento non punitivo.
 - [ ] **Slice 4 – Cerchie Ristrette & Amiche Invitate**
   - Tabelle `circles`, `circle_memberships`, `circle_invites`, `circle_shared_states`, inviti revocabili e reazioni empatiche.
+  - **Supporto cuore in fase mestruale (requisito vincolante)**: quando un'amica vede dalla proiezione della cerchia che un'amica è in fase `menstrual` (con opt-in attivo), può inviare un cuore di supporto; la destinataria riceve una notifica (realtime/in-app + push quando configurato) che attiva un'animazione dedicata con il cuore inviato (senza contatori competitivi o dati clinici nel payload).
 - [ ] **Slice 5 – Community Anonima per Fase**
   - Post anonimi filtrati per fase senza esposizione `user_id`, segnalazione/moderazione base, reazioni empatiche non tossiche.
 
