@@ -18,30 +18,35 @@ Applicazione mobile/web per le donne dedicata a:
 ## 3. Stack & Scelte Architetturali (MVP)
 - **Client**: React Native + Expo SDK 58 (`~58.1.1`), Expo Router (`~58.0.34`), React `19.3.0`, React Native `0.88.1`, TypeScript strict (`~6.0.3`), NativeWind v4 (`^4.2.7`) + TailwindCSS (`^3.4.19`). Target: iOS, Android e Web.
 - **Backend & DB**: Supabase (PostgreSQL + Auth + Row Level Security).
-  - Strategia ambiente attuale: migrazioni SQL locali (`supabase/migrations/`) + test unit/contract offline; collegamento a progetto Supabase Cloud tramite `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_ANON_KEY` (mai chiavi `service_role` nel client).
+  - Strategia ambiente attuale: migrazioni SQL locali (`supabase/migrations/`) + test unit/contract offline + modalità demo locale automatica quando `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_ANON_KEY` non sono ancora configurate.
+  - Mai inserire chiavi `service_role` nel client Expo.
 - **Qualità & Testing**:
   - `npm run typecheck` (`tsc --noEmit`)
-  - `npm run lint` (`expo lint`, ESLint 9 + `eslint-config-expo`)
-  - `npm test` (`jest` con `jest-expo` ~58.0.16 e `@testing-library/react-native` ^14.1.1 — nota: in RNTL v14 `render` e `fireEvent.*` sono asincroni e richiedono `await`).
+  - `npm run lint` (`expo lint`, ESLint 9 + `eslint-config-expo` con regole React Compiler)
+  - `npm test` (`jest` con `jest-expo` ~58.0.16 e `@testing-library/react-native` ^14.1.1 — in RNTL v14 `render` e `fireEvent.*` sono asincroni e richiedono `await`).
 
 ## 4. Garanzie Privacy-by-Design
 1. **Separazione dati clinici/privati**: `cycle_logs` e `profiles` usano `ENABLE ROW LEVEL SECURITY` + `FORCE ROW LEVEL SECURITY` esclusivamente owner-only (`auth.uid() = id` / `auth.uid() = user_id`).
-2. **Privacy by default**: ogni profilo nasce con `default_visibility = 'private'` e `community_opt_in = false` (enforced anche nella policy `INSERT` di `profiles`).
-3. **Proiezioni minime verso le Cerchie**: `createCircleProjection()` in `src/domain/cycle/cycleEngine.ts` restituisce `null` se `visibility === 'private'` ed espone solo `{ phase, supportMood }`, escludendo date cliniche, giorno esatto del ciclo e note private.
-4. **Anonimato strutturale in Community (Slice 5)**: nessun `user_id` leggibile dai client nei feed anonimi.
-5. **Anti-tossicità by design**: niente contatori pubblici di popolarità o ranking competitivi.
+2. **Privacy by default**: ogni profilo nasce con `default_visibility = 'private'` e `community_opt_in = false` (enforced nella policy `INSERT` di `profiles` e nel trigger `handle_new_user()`).
+3. **Consenso esplicito dati sanitari**: constraint DB `profiles_onboarding_requires_consent` + validazione di dominio `validateOnboardingInput()` impediscono il completamento dell'onboarding senza consenso esplicito.
+4. **Reset atomico della privacy**: funzione SQL `reset_my_privacy_to_private()` + azione UI one-tap *"Torna tutto Privato"*.
+5. **Proiezioni minime verso le Cerchie**: `createCircleProjection()` in `src/domain/cycle/cycleEngine.ts` restituisce `null` se `visibility === 'private'` ed espone solo `{ phase, supportMood }`, escludendo date cliniche, giorno esatto del ciclo e note private.
+6. **Anonimato strutturale in Community (Slice 5)**: nessun `user_id` leggibile dai client nei feed anonimi.
+7. **Anti-tossicità by design**: niente contatori pubblici di popolarità o ranking competitivi.
 
 ## 5. Stato Avanzamento Vertical Slices
-- [x] **Slice 0 – Fondamenta & Cycle Engine** (completata e verificata)
+- [x] **Slice 0 – Fondamenta & Cycle Engine** (completata)
   - Scaffolding Expo Router + TypeScript strict + NativeWind v4 + Jest/RNTL + ESLint.
-  - Migrazione iniziale `supabase/migrations/202612030001_privacy_foundation.sql` (`cycle_phase`, `sharing_visibility`, `profiles`, `cycle_logs`, RLS strict).
+  - Migrazione `supabase/migrations/202612030001_privacy_foundation.sql` (`cycle_phase`, `sharing_visibility`, `profiles`, `cycle_logs`, RLS strict).
   - Client & tipi Supabase (`src/lib/supabase/client.ts`, `src/lib/supabase/database.types.ts`, `.env.example`).
-  - Motore puro del ciclo in UTC (`src/domain/cycle/cycleEngine.ts`, `phaseMetadata.ts`, `types.ts`) immune ai cambi DST.
-  - Card & Home screen Slice 0 (`src/components/cycle/PhaseOverviewCard.tsx`, `src/app/index.tsx`).
-  - Test verdi: 4 suite / 13 test (`cycleEngine.test.ts`, `client.test.ts`, `PhaseOverviewCard.test.tsx`, `index.test.tsx`).
-- [ ] **Slice 1 – Auth & Profilo Privacy-First** (prossimo step)
-  - Supabase Auth, onboarding minimo, repository profili tipizzato (online + offline/mock contract tests), gestione preferenze privacy.
-- [ ] **Slice 2 – Tracking Ciclo & Diario Privato**
+  - Motore puro del ciclo in UTC (`src/domain/cycle/cycleEngine.ts`, `phaseMetadata.ts`, `types.ts`).
+  - Card & Home screen (`src/components/cycle/PhaseOverviewCard.tsx`, `src/app/index.tsx`).
+- [x] **Slice 1 – Auth & Profilo Privacy-First** (completata e verificata)
+  - Migrazione `supabase/migrations/202612030002_auth_profile_privacy.sql`: tracking consenso dati sanitari, trigger `handle_new_user()` private-by-default su `auth.users`, RPC `reset_my_privacy_to_private()`.
+  - Dominio profilo (`src/domain/profile/types.ts`, `profileValidation.ts`): sanitizzazione nome, validazione coerente durata ciclo/flusso, blocco onboarding senza consenso.
+  - Auth & Repository (`src/features/auth/authService.ts`, `profileRepository.ts`, `AuthContext.tsx`): doppia implementazione `Supabase*` e `LocalDemo*`/`InMemory*` con contract tests condivisi.
+  - UI & Routing (`src/app/profile.tsx`, `src/components/auth/AuthForm.tsx`, `PrivacyOnboardingForm.tsx`, `PrivacyProfileCard.tsx`, tab `Oggi` e `Profilo` in `src/components/app-tabs.tsx` e `app-tabs.web.tsx`).
+- [ ] **Slice 2 – Tracking Ciclo & Diario Privato** (prossimo step)
   - CRUD `cycle_logs` e nuova tabella `diary_entries` owner-only, UI calendario/sintomi/diario.
 - [ ] **Slice 3 – Goal Sincronizzati con le Fasi**
   - Tabella `cycle_goals`, suggerimenti energetici per fase e completamento non punitivo.
@@ -50,12 +55,13 @@ Applicazione mobile/web per le donne dedicata a:
 - [ ] **Slice 5 – Community Anonima per Fase**
   - Post anonimi filtrati per fase senza esposizione `user_id`, segnalazione/moderazione base, reazioni empatiche non tossiche.
 
-## 6. Mappa File Principali (Slice 0)
+## 6. Mappa File Principali (Slice 0 + Slice 1)
 - `docs/architecture.md` — Principi architetturali e piano slice.
-- `supabase/migrations/202612030001_privacy_foundation.sql` — Schema e RLS iniziali.
-- `src/domain/cycle/types.ts` — Tipi di dominio (`CyclePhase`, `CycleSnapshot`, `CircleCycleProjection`, `SharingVisibility`, `SupportMood`).
-- `src/domain/cycle/phaseMetadata.ts` — Copy empatico e guida energetica/goal per ogni fase.
-- `src/domain/cycle/cycleEngine.ts` — Calcolo puro fasi e proiezione privacy-by-design.
-- `src/lib/supabase/client.ts` & `database.types.ts` — Wrapper client Supabase safe per offline/test.
+- `supabase/migrations/202612030001_privacy_foundation.sql` — Schema e RLS iniziali (`profiles`, `cycle_logs`).
+- `supabase/migrations/202612030002_auth_profile_privacy.sql` — Consenso dati sanitari, trigger signup e reset privacy RPC.
+- `src/domain/cycle/` — Motore puro calcolo fasi e proiezione cerchie privacy-by-design.
+- `src/domain/profile/` — Tipi profilo, sanitizzazione e validazione consenso/onboarding.
+- `src/features/auth/` — `AuthService`, `ProfileRepository`, `AuthProvider` / `useAuth`.
+- `src/components/auth/` — `AuthForm`, `PrivacyOnboardingForm`, `PrivacyProfileCard`.
 - `src/components/cycle/PhaseOverviewCard.tsx` — Card riepilogo fase e stato privacy.
-- `src/app/index.tsx` & `_layout.tsx` — Schermata iniziale Slice 0 con simulatore locale.
+- `src/app/index.tsx` & `src/app/profile.tsx` — Tab `Oggi` e `Profilo & Privacy`.

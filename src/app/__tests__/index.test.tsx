@@ -1,11 +1,25 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { AuthProvider } from '@/features/auth/AuthContext';
+import { LocalDemoAuthService } from '@/features/auth/authService';
+import { InMemoryProfileRepository } from '@/features/auth/profileRepository';
 import HomeScreen from '../index';
 
-describe('HomeScreen (Slice 0)', () => {
+function renderHomeWithAuth() {
+  return render(
+    <AuthProvider
+      authService={new LocalDemoAuthService()}
+      profileRepository={new InMemoryProfileRepository()}
+    >
+      <HomeScreen />
+    </AuthProvider>
+  );
+}
+
+describe('HomeScreen', () => {
   it('starts in private-by-default mode and reveals minimal projection only on opt-in', async () => {
-    await render(<HomeScreen />);
+    await renderHomeWithAuth();
 
     expect(screen.getByText('Il tuo ritmo di oggi')).toBeTruthy();
     expect(screen.getByTestId('projection-preview')).toHaveTextContent(
@@ -20,7 +34,7 @@ describe('HomeScreen (Slice 0)', () => {
   });
 
   it('advances simulated cycle day when pressing +5 giorni', async () => {
-    await render(<HomeScreen />);
+    await renderHomeWithAuth();
 
     expect(screen.getByTestId('cycle-day-label')).toHaveTextContent('Giorno 8 di 28');
     await fireEvent.press(screen.getByTestId('next-phase-button'));

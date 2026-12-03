@@ -4,28 +4,34 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PhaseOverviewCard } from '@/components/cycle/PhaseOverviewCard';
 import {
+  DEFAULT_CYCLE_LENGTH,
+  DEFAULT_PERIOD_LENGTH,
   addDaysToIsoDate,
   calculateCycleSnapshot,
   createCircleProjection,
   formatUtcMsToIsoDate,
 } from '@/domain/cycle/cycleEngine';
 import type { SharingVisibility } from '@/domain/cycle/types';
+import { useAuth } from '@/features/auth/AuthContext';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
-
-const DEFAULT_CYCLE_LENGTH = 28;
-const DEFAULT_PERIOD_LENGTH = 5;
 
 function getTodayIsoDate(): string {
   return formatUtcMsToIsoDate(Date.now());
 }
 
 export default function HomeScreen() {
+  const { status, profile } = useAuth();
   const [todayIso] = useState<string>(getTodayIsoDate);
   const [lastPeriodStartDate, setLastPeriodStartDate] = useState<string>(() =>
     addDaysToIsoDate(todayIso, -7)
   );
-  const [visibility, setVisibility] = useState<SharingVisibility>('private');
+  const [previewVisibility, setPreviewVisibility] = useState<SharingVisibility | null>(null);
   const [dayOffset, setDayOffset] = useState<number>(0);
+
+  const cycleLength = profile?.defaultCycleLength ?? DEFAULT_CYCLE_LENGTH;
+  const periodLength = profile?.defaultPeriodLength ?? DEFAULT_PERIOD_LENGTH;
+  const visibility: SharingVisibility =
+    previewVisibility ?? profile?.defaultVisibility ?? 'private';
 
   const referenceDate = useMemo(
     () => addDaysToIsoDate(todayIso, dayOffset),
@@ -37,12 +43,12 @@ export default function HomeScreen() {
       calculateCycleSnapshot(
         {
           lastPeriodStartDate,
-          cycleLength: DEFAULT_CYCLE_LENGTH,
-          periodLength: DEFAULT_PERIOD_LENGTH,
+          cycleLength,
+          periodLength,
         },
         referenceDate
       ),
-    [lastPeriodStartDate, referenceDate]
+    [cycleLength, lastPeriodStartDate, periodLength, referenceDate]
   );
 
   const circleProjection = useMemo(
@@ -53,7 +59,7 @@ export default function HomeScreen() {
   const supabaseReady = isSupabaseConfigured();
 
   const handleToggleVisibility = () => {
-    setVisibility((prev) => (prev === 'private' ? 'circles_only' : 'private'));
+    setPreviewVisibility(visibility === 'private' ? 'circles_only' : 'private');
   };
 
   const handleShiftDay = (delta: number) => {
@@ -63,20 +69,28 @@ export default function HomeScreen() {
   const handleResetToday = () => {
     setLastPeriodStartDate(addDaysToIsoDate(todayIso, -7));
     setDayOffset(0);
-    setVisibility('private');
+    setPreviewVisibility(null);
   };
 
   return (
     <SafeAreaView className="flex-1 bg-stone-50">
       <ScrollView
-        contentContainerStyle={{ padding: 20, gap: 16, maxWidth: 680, width: '100%', alignSelf: 'center' }}
+        contentContainerStyle={{
+          padding: 20,
+          gap: 16,
+          maxWidth: 680,
+          width: '100%',
+          alignSelf: 'center',
+        }}
       >
         <View className="gap-1">
           <Text className="text-xs font-semibold uppercase tracking-widest text-rose-700">
-            Slice 0 · Fondamenta &amp; Privacy by Design
+            Oggi · Privacy by Design
           </Text>
           <Text className="text-2xl font-bold text-stone-900">
-            Il tuo ritmo di oggi
+            {profile?.displayName
+              ? `Ciao ${profile.displayName}, il tuo ritmo di oggi`
+              : 'Il tuo ritmo di oggi'}
           </Text>
           <Text className="text-sm text-stone-600">
             Dati sensibili privati di default. Puoi esplorare le fasi del ciclo e verificare cosa verrebbe condiviso con le tue cerchie.
@@ -138,7 +152,7 @@ export default function HomeScreen() {
               : 'Nessun dato condiviso: la proiezione verso le cerchie è null.'}
           </Text>
           <Text className="mt-2 text-xs text-stone-500">
-            Backend Supabase: {supabaseReady ? 'Configurato (env pubbliche presenti)' : 'Offline / in attesa di configurazione env'}
+            Profilo: {status === 'authenticated' ? 'Autenticato e configurato' : 'Ospite locale (apri Profilo per registrarti)'} · Backend: {supabaseReady ? 'Supabase attivo' : 'Offline Demo'}
           </Text>
         </View>
       </ScrollView>

@@ -11,6 +11,9 @@ export interface Database {
           default_period_length: number;
           default_visibility: SharingVisibility;
           community_opt_in: boolean;
+          privacy_policy_version: string;
+          health_data_consent_at: string | null;
+          onboarding_completed_at: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -21,6 +24,9 @@ export interface Database {
           default_period_length?: number;
           default_visibility?: SharingVisibility;
           community_opt_in?: boolean;
+          privacy_policy_version?: string;
+          health_data_consent_at?: string | null;
+          onboarding_completed_at?: string | null;
         };
         Update: {
           display_name?: string;
@@ -28,7 +34,11 @@ export interface Database {
           default_period_length?: number;
           default_visibility?: SharingVisibility;
           community_opt_in?: boolean;
+          privacy_policy_version?: string;
+          health_data_consent_at?: string | null;
+          onboarding_completed_at?: string | null;
         };
+        Relationships: [];
       };
       cycle_logs: {
         Row: {
@@ -52,6 +62,14 @@ export interface Database {
           period_end_date?: string | null;
           cycle_length_override?: number | null;
         };
+        Relationships: [];
+      };
+    };
+    Views: Record<string, never>;
+    Functions: {
+      reset_my_privacy_to_private: {
+        Args: Record<string, never>;
+        Returns: Database['public']['Tables']['profiles']['Row'];
       };
     };
     Enums: {
