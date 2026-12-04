@@ -63,7 +63,34 @@ export interface Database {
           cycle_length_override?: number | null;
         };
         Relationships: [];
-      };
+      },
+      diary_entries: {
+        Row: {
+          id: string;
+          user_id: string;
+          entry_date: string;
+          mood?: string;
+          symptoms: string[];
+          content: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          entry_date: string;
+          mood?: string;
+          symptoms?: string[];
+          content?: string;
+        };
+        Update: {
+          entry_date?: string;
+          mood?: string;
+          symptoms?: string[];
+          content?: string;
+        };
+        Relationships: [];
+      },
     };
     Views: Record<string, never>;
     Functions: {
