@@ -53,3 +53,6 @@ CREATE POLICY "diary_entries_delete_own"
   FOR DELETE
   TO authenticated
   USING (auth.uid() = user_id);
+
+-- Add new columns to cycle_logs
+ALTER TABLE public.cycle_logs ADD COLUMN IF NOT EXISTS flow_intensity text, ADD COLUMN IF NOT EXISTS notes text not null default '';

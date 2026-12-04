@@ -47,6 +47,8 @@ export interface Database {
           period_start_date: string;
           period_end_date: string | null;
           cycle_length_override: number | null;
+          flow_intensity: string | null;
+          notes: string;
           created_at: string;
           updated_at: string;
         };
@@ -56,11 +58,15 @@ export interface Database {
           period_start_date: string;
           period_end_date?: string | null;
           cycle_length_override?: number | null;
+          flow_intensity?: string | null;
+          notes?: string;
         };
         Update: {
           period_start_date?: string;
           period_end_date?: string | null;
           cycle_length_override?: number | null;
+          flow_intensity?: string | null;
+          notes?: string;
         };
         Relationships: [];
       },
