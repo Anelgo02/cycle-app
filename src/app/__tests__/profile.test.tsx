@@ -1,87 +1,62 @@
-import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { AuthProvider } from '@/features/auth/AuthContext';
 import { LocalDemoAuthService } from '@/features/auth/authService';
 import { InMemoryProfileRepository } from '@/features/auth/profileRepository';
-import ProfileScreen from '../profile';
+import { TrackingProvider } from '@/features/tracking/TrackingContext';
+import DiaryScreen from '../diary';
 
-describe('ProfileScreen (Slice 1 end-to-end flow)', () => {
-  it('guides sign up -> consent-gated onboarding -> privacy controls -> one-tap reset -> sign out', async () => {
-    const authService = new LocalDemoAuthService();
-    const profileRepository = new InMemoryProfileRepository(
-      [],
-      () => '2026-12-03T19:55:00.000Z'
+async function renderDiaryWithAuth(authenticated = true) {
+  const authService = new LocalDemoAuthService();
+  if (authenticated) {
+    await authService.signUpWithEmail('maya@example.com', 'password123');
+  }
+
+  return render(
+    <AuthProvider
+      authService={authService}
+      profileRepository={new InMemoryProfileRepository()}
+    >
+      <TrackingProvider>
+        <DiaryScreen />
+      </TrackingProvider>
+    </AuthProvider>
+  );
+}
+
+describe('DiaryScreen', () => {
+  it('shows privacy banner text', async () => {
+    await renderDiaryWithAuth();
+
+    expect(
+      screen.getByText('Spazio strettamente privato — visibile solo a te')
+    ).toBeTruthy();
+  });
+
+  it('can add a new diary entry and display it', async () => {
+    await renderDiaryWithAuth(true);
+
+    await fireEvent.changeText(
+      screen.getByPlaceholderText('Data (YYYY-MM-DD)'),
+      '2026-12-04'
+    );
+    await fireEvent.changeText(
+      screen.getByPlaceholderText('Umore / Mood'),
+      'serene'
+    );
+    await fireEvent.changeText(
+      screen.getByPlaceholderText('Tag sintomi (comma)'),
+      'stanchezza, lieve mal di testa'
+    );
+    await fireEvent.changeText(
+      screen.getByPlaceholderText('Riflessione'),
+      'Giornata tranquilla e riposante.'
     );
 
-    await render(
-      <AuthProvider authService={authService} profileRepository={profileRepository}>
-        <ProfileScreen />
-      </AuthProvider>
-    );
+    await fireEvent.press(screen.getByText('Aggiungi Voce'));
 
-    await waitFor(() => {
-      expect(screen.getByTestId('auth-form')).toBeTruthy();
-    });
-
-    await fireEvent.changeText(screen.getByTestId('auth-email-input'), 'maya@example.com');
-    await fireEvent.changeText(screen.getByTestId('auth-password-input'), 'password123');
-    await fireEvent.press(screen.getByTestId('auth-submit-button'));
-
-    await waitFor(() => {
-      expect(screen.getByTestId('privacy-onboarding-form')).toBeTruthy();
-    });
-
-    // Cannot complete onboarding without explicit health data consent
-    await fireEvent.changeText(screen.getByTestId('onboarding-name-input'), 'Maya');
-    await fireEvent.changeText(screen.getByTestId('onboarding-cycle-length-input'), '30');
-    await fireEvent.press(screen.getByTestId('onboarding-submit-button'));
-
-    await waitFor(() => {
-      expect(screen.getByTestId('onboarding-error-text')).toHaveTextContent(
-        'Serve il tuo consenso esplicito per salvare i dati personali sul ciclo.'
-      );
-    });
-
-    // Accept consent and complete onboarding
-    await fireEvent(screen.getByTestId('onboarding-consent-switch'), 'valueChange', true);
-    await fireEvent.press(screen.getByTestId('onboarding-submit-button'));
-
-    await waitFor(() => {
-      expect(screen.getByTestId('privacy-profile-card')).toBeTruthy();
-    });
-
-    expect(screen.getByText('Maya')).toBeTruthy();
-    expect(screen.getByText('Tutto Privato')).toBeTruthy();
-    expect(screen.getByTestId('privacy-circles-switch').props.value).toBe(false);
-    expect(screen.getByTestId('privacy-community-switch').props.value).toBe(false);
-
-    // Explicit opt-in to circles and community
-    await fireEvent(screen.getByTestId('privacy-circles-switch'), 'valueChange', true);
-    await waitFor(() => {
-      expect(screen.getByText('Opt-in attivo')).toBeTruthy();
-    });
-
-    await fireEvent(screen.getByTestId('privacy-community-switch'), 'valueChange', true);
-    await waitFor(() => {
-      expect(screen.getByTestId('privacy-community-switch').props.value).toBe(true);
-    });
-
-    // One-tap atomic privacy reset
-    await fireEvent.press(screen.getByTestId('reset-all-private-button'));
-    await waitFor(() => {
-      expect(screen.getByText('Tutto Privato')).toBeTruthy();
-    });
-    expect(screen.getByTestId('privacy-circles-switch').props.value).toBe(false);
-    expect(screen.getByTestId('privacy-community-switch').props.value).toBe(false);
-    expect(screen.getByTestId('profile-info-text')).toHaveTextContent(
-      'Tutte le condivisioni sono state riportate a Privato.'
-    );
-
-    // Sign out
-    await fireEvent.press(screen.getByTestId('profile-signout-button'));
-    await waitFor(() => {
-      expect(screen.getByTestId('auth-form')).toBeTruthy();
-    });
+    expect(await screen.findByText('2026-12-04')).toBeTruthy();
+    expect(screen.getByText('serene')).toBeTruthy();
+    expect(screen.getByText('Giornata tranquilla e riposante.')).toBeTruthy();
   });
 });

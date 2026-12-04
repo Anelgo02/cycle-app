@@ -22,7 +22,13 @@ export default function AppTabs() {
           <TabTrigger name="home" href="/" asChild>
             <TabButton>Oggi</TabButton>
           </TabTrigger>
-          <TabTrigger name="profile" href="/profile" asChild>
+          <TabTrigger name="diario" href="/diary" asChild>
+            <TabButton>Diario</TabButton>
+          </TabTrigger>
+          <TabTrigger name="diario" href="/diary" asChild>
+        <TabButton>Diario</TabButton>
+      </TabTrigger>
+      <TabTrigger name="profile" href="/profile" asChild>
             <TabButton>Profilo &amp; Privacy</TabButton>
           </TabTrigger>
         </CustomTabList>

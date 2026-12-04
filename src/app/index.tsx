@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useTracking } from '@/features/tracking/TrackingContext';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -22,9 +23,9 @@ function getTodayIsoDate(): string {
 export default function HomeScreen() {
   const { status, profile } = useAuth();
   const [todayIso] = useState<string>(getTodayIsoDate);
-  const [lastPeriodStartDate, setLastPeriodStartDate] = useState<string>(() =>
-    addDaysToIsoDate(todayIso, -7)
-  );
+  // Derive last period start date from tracking logs or fallback to default
+const { cycleLogs, addCycleLog } = useTracking();
+const lastPeriodStartDate = cycleLogs.length ? cycleLogs[cycleLogs.length-1].startDate : addDaysToIsoDate(todayIso, -7);
   const [previewVisibility, setPreviewVisibility] = useState<SharingVisibility | null>(null);
   const [dayOffset, setDayOffset] = useState<number>(0);
 
@@ -67,9 +68,19 @@ export default function HomeScreen() {
   };
 
   const handleResetToday = () => {
-    setLastPeriodStartDate(addDaysToIsoDate(todayIso, -7));
+    // Reset simulation to default state
     setDayOffset(0);
     setPreviewVisibility(null);
+  };
+
+  const handleAddCycle = async () => {
+    if (!addCycleLog) return;
+    const today = getTodayIsoDate();
+    try {
+      await addCycleLog({ startDate: today });
+    } catch (e) {
+      // error handled in context
+    }
   };
 
   return (
@@ -111,6 +122,13 @@ export default function HomeScreen() {
             Data simulata: {referenceDate} · Prossimo ciclo stimato: {snapshot.nextPeriodStartDate}
           </Text>
           <View className="mt-3 flex-row flex-wrap gap-2">
+          <Pressable
+            testID="add-cycle-button"
+            onPress={handleAddCycle}
+            className="rounded-xl border border-stone-300 bg-stone-50 px-3 py-2"
+          >
+            <Text className="text-xs font-semibold text-stone-800">Aggiungi ciclo</Text>
+          </Pressable>
             <Pressable
               testID="prev-day-button"
               onPress={() => handleShiftDay(-1)}
