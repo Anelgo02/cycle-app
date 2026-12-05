@@ -38,7 +38,7 @@ describe('DiaryScreen', () => {
     await renderDiaryWithAuth();
 
     await fireEvent.changeText(
-      screen.getByPlaceholderText('Data (YYYY-MM-DD)'),
+      screen.getByPlaceholderText('Data inizio (YYYY-MM-DD)'),
       '2026-12-04'
     );
     await fireEvent.changeText(
@@ -54,7 +54,7 @@ describe('DiaryScreen', () => {
       'Giornata tranquilla e riposante.'
     );
 
-    await fireEvent.press(screen.getByText('Aggiungi Voce'));
+    await fireEvent.press(screen.getByText('Salva nel diario'));
 
     expect(await screen.findByText('2026-12-04')).toBeTruthy();
     expect(screen.getByText('serene')).toBeTruthy();

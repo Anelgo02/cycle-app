@@ -46,9 +46,9 @@ Applicazione mobile/web per le donne dedicata a:
   - Dominio profilo (`src/domain/profile/types.ts`, `profileValidation.ts`): sanitizzazione nome, validazione coerente durata ciclo/flusso, blocco onboarding senza consenso.
   - Auth & Repository (`src/features/auth/authService.ts`, `profileRepository.ts`, `AuthContext.tsx`): doppia implementazione `Supabase*` e `LocalDemo*`/`InMemory*` con contract tests condivisi.
   - UI & Routing (`src/app/profile.tsx`, `src/components/auth/AuthForm.tsx`, `PrivacyOnboardingForm.tsx`, `PrivacyProfileCard.tsx`, tab `Oggi` e `Profilo` in `src/components/app-tabs.tsx` e `app-tabs.web.tsx`).
-- [ ] **Slice 2 – Tracking Ciclo & Diario Privato** (prossimo step)
+- [x] **Slice 2 – Tracking Ciclo & Diario Privato** (completata e verificata, 57/57 Jest tests green)
   - CRUD `cycle_logs` e nuova tabella `diary_entries` owner-only, UI calendario/sintomi/diario.
-- [ ] **Slice 3 – Goal Sincronizzati con le Fasi**
+- [ ] **Slice 3 – Goal Sincronizzati con le Fasi (in progress)**
   - Tabella `cycle_goals`, suggerimenti energetici per fase e completamento non punitivo.
 - [ ] **Slice 4 – Cerchie Ristrette & Amiche Invitate**
   - Tabelle `circles`, `circle_memberships`, `circle_invites`, `circle_shared_states`, inviti revocabili e reazioni empatiche.

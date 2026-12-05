@@ -8,41 +8,34 @@ export default function AppTabs() {
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
 
   return (
-    <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.backgroundElement}
-      labelStyle={{ selected: { color: colors.text } }}>
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Oggi</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/home.png')}
-          renderingMode="template"
-        />
-      </NativeTabs.Trigger>
+<NativeTabs
+    backgroundColor="#FFFFFF"
+    indicatorColor="#5E7A6A"
+    labelStyle={{ selected: { color: "#5E7A6A" }, unselected:{color:"#59605B" } }}>
+    <NativeTabs.Trigger name="/">
+      <NativeTabs.Trigger.Label>Oggi</NativeTabs.Trigger.Label>
+      <NativeTabs.Trigger.Icon
+        src={require('@/assets/images/tabIcons/home.png')}
+        renderingMode="template"
+      />
+    </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="diario">
-        <NativeTabs.Trigger.Label>Diario</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/diary.png')}
-          renderingMode="template"
-        />
-      </NativeTabs.Trigger>
+    <NativeTabs.Trigger name="/diary">
+      <NativeTabs.Trigger.Label>Diario</NativeTabs.Trigger.Label>
+      <NativeTabs.Trigger.Icon
+        src={require('@/assets/images/tabIcons/diary.png')}
+        renderingMode="template"
+      />
+    </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="profile">
-        <NativeTabs.Trigger.Label>Oggi</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/home.png')}
-          renderingMode="template"
-        />
-      </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="profile">
-        <NativeTabs.Trigger.Label>Profilo</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
-          renderingMode="template"
-        />
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <NativeTabs.Trigger name="/profile">
+      <NativeTabs.Trigger.Label>Profilo</NativeTabs.Trigger.Label>
+      <NativeTabs.Trigger.Icon
+        src={require('@/assets/images/tabIcons/explore.png')}
+        renderingMode="template"
+      />
+    </NativeTabs.Trigger>
+  </NativeTabs>
   );
 }

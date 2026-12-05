@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
 export interface AuthFormProps {
@@ -33,63 +33,134 @@ export function AuthForm({
   return (
     <View
       testID="auth-form"
-      className="w-full rounded-3xl border border-stone-200 bg-white p-5 shadow-sm"
+      style={{
+        width: '100%',
+        borderRadius: 24,
+        borderWidth: 1,
+        borderColor: '#EAE4DC',
+        backgroundColor: '#FFFFFF',
+        padding: 20,
+      }}
     >
-      <View className="flex-row items-center justify-between gap-2">
-        <Text className="text-lg font-bold text-stone-900">
-          {intent === 'signup' ? 'Crea il tuo spazio privato' : 'Accedi al tuo spazio'}
+      {/* Header */}
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8,
+        }}
+      >
+        <Text
+          style={{
+            flex: 1,
+            fontSize: 20,
+            lineHeight: 26,
+            fontWeight: '600',
+            color: '#1F2421',
+          }}
+        >
+          {intent === 'signup'
+            ? 'Crea il tuo spazio privato'
+            : 'Accedi al tuo spazio'}
         </Text>
-        <View className="rounded-full bg-emerald-50 px-2.5 py-1">
-          <Text className="text-xs font-semibold text-emerald-800">
+
+        <View
+          style={{
+            backgroundColor: '#ECF2EC',
+            borderRadius: 9999,
+            paddingVertical: 4,
+            paddingHorizontal: 10,
+          }}
+        >
+          <Text style={{ fontSize: 12, fontWeight: '600', color: '#1B3629' }}>
             {mode === 'supabase' ? 'Supabase RLS' : 'Demo Locale'}
           </Text>
         </View>
       </View>
 
-      <Text className="mt-1 text-xs leading-5 text-stone-600">
+      {/* Info sottotitolo */}
+      <Text
+        style={{
+          marginTop: 6,
+          fontSize: 13,
+          color: '#59605B',
+          lineHeight: 19,
+        }}
+      >
         Nessun dato sul ciclo viene condiviso senza il tuo consenso esplicito.
       </Text>
 
-      <View className="mt-4 flex-row gap-2">
+      {/* Segmented Pill Switcher (Registrati | Accedi) */}
+      <View
+        style={{
+          flexDirection: 'row',
+          marginTop: 16,
+          backgroundColor: '#FAF8F5',
+          borderColor: '#EAE4DC',
+          borderWidth: 1,
+          borderRadius: 9999,
+          padding: 4,
+          gap: 4,
+        }}
+      >
         <Pressable
           testID="auth-mode-signup"
           onPress={() => setIntent('signup')}
-          className={`flex-1 rounded-xl border py-2 items-center ${
-            intent === 'signup'
-              ? 'border-rose-700 bg-rose-50'
-              : 'border-stone-200 bg-stone-50'
-          }`}
+          style={{
+            flex: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingVertical: 8,
+            borderRadius: 9999,
+            backgroundColor: intent === 'signup' ? '#FFFFFF' : 'transparent',
+            borderWidth: intent === 'signup' ? 1 : 0,
+            borderColor: '#EAE4DC',
+          }}
         >
           <Text
-            className={`text-xs font-semibold ${
-              intent === 'signup' ? 'text-rose-800' : 'text-stone-600'
-            }`}
+            style={{
+              fontSize: 13,
+              fontWeight: intent === 'signup' ? '600' : '500',
+              color: intent === 'signup' ? '#1F2421' : '#59605B',
+            }}
           >
             Registrati
           </Text>
         </Pressable>
+
         <Pressable
           testID="auth-mode-signin"
           onPress={() => setIntent('signin')}
-          className={`flex-1 rounded-xl border py-2 items-center ${
-            intent === 'signin'
-              ? 'border-rose-700 bg-rose-50'
-              : 'border-stone-200 bg-stone-50'
-          }`}
+          style={{
+            flex: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingVertical: 8,
+            borderRadius: 9999,
+            backgroundColor: intent === 'signin' ? '#FFFFFF' : 'transparent',
+            borderWidth: intent === 'signin' ? 1 : 0,
+            borderColor: '#EAE4DC',
+          }}
         >
           <Text
-            className={`text-xs font-semibold ${
-              intent === 'signin' ? 'text-rose-800' : 'text-stone-600'
-            }`}
+            style={{
+              fontSize: 13,
+              fontWeight: intent === 'signin' ? '600' : '500',
+              color: intent === 'signin' ? '#1F2421' : '#59605B',
+            }}
           >
             Accedi
           </Text>
         </Pressable>
       </View>
 
-      <View className="mt-4 gap-3">
-        <View>
-          <Text className="mb-1 text-xs font-medium text-stone-700">Email</Text>
+      {/* Input fields */}
+      <View style={{ marginTop: 16, gap: 12 }}>
+        <View style={{ gap: 4 }}>
+          <Text style={{ fontSize: 12, fontWeight: '500', color: '#59605B' }}>
+            Email
+          </Text>
           <TextInput
             testID="auth-email-input"
             value={email}
@@ -97,12 +168,22 @@ export function AuthForm({
             autoCapitalize="none"
             keyboardType="email-address"
             placeholder="nome@esempio.it"
-            className="rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900"
+            placeholderTextColor="#59605B"
+            style={{
+              borderRadius: 16,
+              borderWidth: 1,
+              borderColor: '#EAE4DC',
+              backgroundColor: '#FAF8F5',
+              paddingHorizontal: 14,
+              paddingVertical: 11,
+              color: '#1F2421',
+              fontSize: 14,
+            }}
           />
         </View>
 
-        <View>
-          <Text className="mb-1 text-xs font-medium text-stone-700">
+        <View style={{ gap: 4 }}>
+          <Text style={{ fontSize: 12, fontWeight: '500', color: '#59605B' }}>
             Password (min. 8 caratteri)
           </Text>
           <TextInput
@@ -111,31 +192,78 @@ export function AuthForm({
             onChangeText={setPassword}
             secureTextEntry
             placeholder="••••••••"
-            className="rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900"
+            placeholderTextColor="#59605B"
+            style={{
+              borderRadius: 16,
+              borderWidth: 1,
+              borderColor: '#EAE4DC',
+              backgroundColor: '#FAF8F5',
+              paddingHorizontal: 14,
+              paddingVertical: 11,
+              color: '#1F2421',
+              fontSize: 14,
+            }}
           />
         </View>
       </View>
 
+      {/* Error / Info banners */}
       {errorMessage ? (
-        <Text testID="auth-error-text" className="mt-3 text-xs font-medium text-rose-700">
-          {errorMessage}
-        </Text>
+        <View
+          style={{
+            marginTop: 14,
+            backgroundColor: '#FFEDE9',
+            borderWidth: 1,
+            borderColor: '#D96B52',
+            borderRadius: 16,
+            padding: 12,
+          }}
+        >
+          <Text
+            testID="auth-error-text"
+            style={{ color: '#611203', fontSize: 12, fontWeight: '600' }}
+          >
+            {errorMessage}
+          </Text>
+        </View>
       ) : null}
 
       {infoMessage ? (
-        <Text testID="auth-info-text" className="mt-3 text-xs font-medium text-emerald-700">
-          {infoMessage}
-        </Text>
+        <View
+          style={{
+            marginTop: 14,
+            backgroundColor: '#ECF2EC',
+            borderWidth: 1,
+            borderColor: '#5E7A6A',
+            borderRadius: 16,
+            padding: 12,
+          }}
+        >
+          <Text
+            testID="auth-info-text"
+            style={{ color: '#1B3629', fontSize: 12, fontWeight: '600' }}
+          >
+            {infoMessage}
+          </Text>
+        </View>
       ) : null}
 
+      {/* Primary Sage-Green Pill Button */}
       <Pressable
         testID="auth-submit-button"
         disabled={busy}
         onPress={handleSubmit}
         accessibilityRole="button"
-        className="mt-5 items-center rounded-2xl bg-rose-700 py-3"
+        style={{
+          marginTop: 20,
+          alignItems: 'center',
+          borderRadius: 9999,
+          backgroundColor: '#5E7A6A',
+          paddingVertical: 14,
+          opacity: busy ? 0.6 : 1,
+        }}
       >
-        <Text className="text-sm font-semibold text-white">
+        <Text style={{ color: '#FFFFFF', fontWeight: '600', fontSize: 14 }}>
           {busy
             ? 'Attendere...'
             : intent === 'signup'

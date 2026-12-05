@@ -1,4 +1,3 @@
-import React from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -25,32 +24,46 @@ export default function ProfileScreen() {
   } = useAuth();
 
   return (
-    <SafeAreaView className="flex-1 bg-stone-50">
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#FAF8F5' }}>
       <ScrollView
         contentContainerStyle={{
-          padding: 20,
-          gap: 16,
-          maxWidth: 680,
+          paddingHorizontal: 20,
+          paddingTop: 24,
+          paddingBottom: 36,
+          gap: 20,
+          maxWidth: 440,
           width: '100%',
           alignSelf: 'center',
         }}
       >
-        <View className="gap-1">
-          <Text className="text-xs font-semibold uppercase tracking-widest text-rose-700">
-            Slice 1 · Auth &amp; Profilo Privacy-First
-          </Text>
-          <Text className="text-2xl font-bold text-stone-900">
-            Account e Privacy
-          </Text>
-          <Text className="text-sm text-stone-600">
-            Controlla in ogni momento cosa resta privato e cosa scegli di condividere con le cerchie o nella community anonima.
-          </Text>
+        <View style={{ gap: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text style={{ fontSize: 28, lineHeight: 34, fontWeight: '700', color: '#1F2421' }}>
+              Profilo
+            </Text>
+            <Text style={{ fontSize: 18, color: '#5E7A6A' }}>⚙</Text>
+          </View>
+          <View
+            style={{
+              alignSelf: 'flex-start',
+              backgroundColor: '#ECF2EC',
+              borderRadius: 9999,
+              paddingHorizontal: 12,
+              paddingVertical: 5,
+            }}
+          >
+            <Text style={{ fontSize: 12, lineHeight: 16, fontWeight: '500', color: '#1B3629' }}>
+              Privacy-first · Controllo completo dei tuoi dati
+            </Text>
+          </View>
         </View>
 
         {status === 'loading' ? (
-          <View testID="profile-loading" className="items-center py-10">
-            <ActivityIndicator size="small" />
-            <Text className="mt-2 text-xs text-stone-500">Caricamento sessione...</Text>
+          <View testID="profile-loading" style={{ alignItems: 'center', paddingVertical: 40 }}>
+            <ActivityIndicator size="small" color="#5E7A6A" />
+            <Text style={{ marginTop: 8, fontSize: 12, color: '#59605B' }}>
+              Caricamento sessione...
+            </Text>
           </View>
         ) : null}
 

@@ -1,105 +1,124 @@
 import {
-  Tabs,
   TabList,
-  TabTrigger,
-  TabSlot,
-  TabTriggerSlotProps,
   TabListProps,
+  Tabs,
+  TabSlot,
+  TabTrigger,
+  TabTriggerSlotProps,
 } from 'expo-router/ui';
-import { Pressable, View, StyleSheet } from 'react-native';
-
-import { MaxContentWidth, Spacing } from '@/constants/theme';
-
-import { ThemedText } from './themed-text';
-import { ThemedView } from './themed-view';
+import { Pressable, Text, View } from 'react-native';
 
 export default function AppTabs() {
   return (
-    <Tabs>
-      <TabSlot style={{ height: '100%' }} />
+    <Tabs style={{ flex: 1, backgroundColor: '#FAF8F5' }}>
+      <TabSlot style={{ flex: 1 }} />
       <TabList asChild>
-        <CustomTabList>
+        <StitchBottomNav>
           <TabTrigger name="home" href="/" asChild>
-            <TabButton>Oggi</TabButton>
+            <StitchTabButton symbol="☀" accent="terracotta">
+              Oggi
+            </StitchTabButton>
           </TabTrigger>
-          <TabTrigger name="diario" href="/diary" asChild>
-            <TabButton>Diario</TabButton>
+
+          <TabTrigger name="diary" href="/diary" asChild>
+            <StitchTabButton symbol="✎" accent="sage">
+              Diario
+            </StitchTabButton>
           </TabTrigger>
-          <TabTrigger name="diario" href="/diary" asChild>
-        <TabButton>Diario</TabButton>
-      </TabTrigger>
-      <TabTrigger name="profile" href="/profile" asChild>
-            <TabButton>Profilo &amp; Privacy</TabButton>
+
+          {/* Sblocca nella Slice 3 quando creiamo src/app/circles.tsx:
+          <TabTrigger name="circles" href="/circles" asChild>
+            <StitchTabButton symbol="◎" accent="sage">
+              Cerchie
+            </StitchTabButton>
           </TabTrigger>
-        </CustomTabList>
+          */}
+
+          <TabTrigger name="profile" href="/profile" asChild>
+            <StitchTabButton symbol="⚙" accent="sage">
+              Profilo
+            </StitchTabButton>
+          </TabTrigger>
+        </StitchBottomNav>
       </TabList>
     </Tabs>
   );
 }
 
-export function TabButton({ children, isFocused, ref: _ref, ...props }: TabTriggerSlotProps) {
+interface StitchTabButtonProps extends TabTriggerSlotProps {
+  symbol: string;
+  accent?: 'terracotta' | 'sage';
+}
+
+export function StitchTabButton({
+  children,
+  isFocused,
+  symbol,
+  accent = 'sage',
+  ref: _ref,
+  ...props
+}: StitchTabButtonProps) {
+  const activeColor = accent === 'terracotta' ? '#9F402A' : '#5E7A6A';
+  const activeBg = accent === 'terracotta' ? '#FFEDE9' : '#ECF2EC';
+  const inactiveColor = '#59605B';
+  const color = isFocused ? activeColor : inactiveColor;
+
   return (
-    <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
-      <ThemedView
-        type={isFocused ? 'backgroundSelected' : 'backgroundElement'}
-        style={styles.tabButtonView}>
-        <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
-          {children}
-        </ThemedText>
-      </ThemedView>
+    <Pressable
+      {...props}
+      style={({ pressed }) => ({
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: 6,
+        paddingHorizontal: 10,
+        borderRadius: 14,
+        backgroundColor: isFocused ? activeBg : 'transparent',
+        opacity: pressed ? 0.75 : 1,
+      })}
+    >
+      <Text style={{ fontSize: 16, lineHeight: 20, color }}>{symbol}</Text>
+      <Text
+        style={{
+          marginTop: 2,
+          fontSize: 12,
+          lineHeight: 16,
+          fontWeight: isFocused ? '600' : '500',
+          color,
+        }}
+      >
+        {children}
+      </Text>
     </Pressable>
   );
 }
 
-export function CustomTabList(props: TabListProps) {
+export function StitchBottomNav(props: TabListProps) {
   return (
-    <View {...props} style={styles.tabListContainer}>
-      <ThemedView type="backgroundElement" style={styles.innerContainer}>
-        <ThemedText type="smallBold" style={styles.brandText}>
-          Cycle Social
-        </ThemedText>
-
+    <View
+      {...props}
+      style={{
+        width: '100%',
+        backgroundColor: '#FFFFFF',
+        borderTopWidth: 1,
+        borderTopColor: '#EAE4DC',
+        paddingVertical: 8,
+        paddingHorizontal: 16,
+        alignItems: 'center',
+      }}
+    >
+      <View
+        style={{
+          width: '100%',
+          maxWidth: 480,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-around',
+          gap: 8,
+        }}
+      >
         {props.children}
-      </ThemedView>
+      </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  tabListContainer: {
-    position: 'absolute',
-    width: '100%',
-    padding: Spacing.three,
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexDirection: 'row',
-  },
-  innerContainer: {
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.five,
-    borderRadius: Spacing.five,
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexGrow: 1,
-    gap: Spacing.two,
-    maxWidth: MaxContentWidth,
-  },
-  brandText: {
-    marginRight: 'auto',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  tabButtonView: {
-    paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Spacing.three,
-  },
-  externalPressable: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: Spacing.one,
-    marginLeft: Spacing.three,
-  },
-});

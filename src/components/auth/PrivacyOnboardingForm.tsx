@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Pressable, Switch, Text, TextInput, View } from 'react-native';
 
 import type { OnboardingInput } from '@/domain/profile/types';
@@ -38,21 +38,63 @@ export function PrivacyOnboardingForm({
   return (
     <View
       testID="privacy-onboarding-form"
-      className="w-full rounded-3xl border border-stone-200 bg-white p-5 shadow-sm"
+      style={{
+        width: '100%',
+        borderRadius: 24,
+        borderWidth: 1,
+        borderColor: '#EAE4DC',
+        backgroundColor: '#FFFFFF',
+        padding: 20,
+      }}
     >
-      <Text className="text-xs font-semibold uppercase tracking-widest text-rose-700">
-        Configurazione Iniziale · Privacy First
-      </Text>
-      <Text className="mt-1 text-xl font-bold text-stone-900">
+      {/* Badge & Header */}
+      <View
+        style={{
+          alignSelf: 'flex-start',
+          backgroundColor: '#ECF2EC',
+          borderRadius: 9999,
+          paddingHorizontal: 10,
+          paddingVertical: 4,
+          marginBottom: 8,
+        }}
+      >
+        <Text
+          style={{
+            fontSize: 11,
+            fontWeight: '600',
+            color: '#1B3629',
+            letterSpacing: 0.4,
+          }}
+        >
+          Configurazione Iniziale · Privacy First
+        </Text>
+      </View>
+
+      <Text
+        style={{
+          fontSize: 20,
+          lineHeight: 26,
+          fontWeight: '600',
+          color: '#1F2421',
+        }}
+      >
         Imposta il tuo profilo privato
       </Text>
-      <Text className="mt-1 text-xs leading-5 text-stone-600">
+      <Text
+        style={{
+          marginTop: 6,
+          fontSize: 13,
+          lineHeight: 19,
+          color: '#59605B',
+        }}
+      >
         Puoi usare anche solo un soprannome. Tutto nasce privato: deciderai tu se e cosa condividere.
       </Text>
 
-      <View className="mt-4 gap-3">
-        <View>
-          <Text className="mb-1 text-xs font-medium text-stone-700">
+      {/* Inputs */}
+      <View style={{ marginTop: 16, gap: 12 }}>
+        <View style={{ gap: 4 }}>
+          <Text style={{ fontSize: 12, fontWeight: '500', color: '#59605B' }}>
             Nome o soprannome (facoltativo)
           </Text>
           <TextInput
@@ -60,13 +102,23 @@ export function PrivacyOnboardingForm({
             value={displayName}
             onChangeText={setDisplayName}
             placeholder="Es. Luna"
-            className="rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900"
+            placeholderTextColor="#59605B"
+            style={{
+              borderRadius: 16,
+              borderWidth: 1,
+              borderColor: '#EAE4DC',
+              backgroundColor: '#FAF8F5',
+              paddingHorizontal: 14,
+              paddingVertical: 11,
+              fontSize: 14,
+              color: '#1F2421',
+            }}
           />
         </View>
 
-        <View className="flex-row gap-3">
-          <View className="flex-1">
-            <Text className="mb-1 text-xs font-medium text-stone-700">
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={{ fontSize: 12, fontWeight: '500', color: '#59605B' }}>
               Ciclo medio (giorni)
             </Text>
             <TextInput
@@ -74,11 +126,21 @@ export function PrivacyOnboardingForm({
               value={cycleLengthText}
               onChangeText={setCycleLengthText}
               keyboardType="number-pad"
-              className="rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900"
+              style={{
+                borderRadius: 16,
+                borderWidth: 1,
+                borderColor: '#EAE4DC',
+                backgroundColor: '#FAF8F5',
+                paddingHorizontal: 14,
+                paddingVertical: 11,
+                fontSize: 14,
+                color: '#1F2421',
+              }}
             />
           </View>
-          <View className="flex-1">
-            <Text className="mb-1 text-xs font-medium text-stone-700">
+
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={{ fontSize: 12, fontWeight: '500', color: '#59605B' }}>
               Flusso medio (giorni)
             </Text>
             <TextInput
@@ -86,29 +148,61 @@ export function PrivacyOnboardingForm({
               value={periodLengthText}
               onChangeText={setPeriodLengthText}
               keyboardType="number-pad"
-              className="rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900"
+              style={{
+                borderRadius: 16,
+                borderWidth: 1,
+                borderColor: '#EAE4DC',
+                backgroundColor: '#FAF8F5',
+                paddingHorizontal: 14,
+                paddingVertical: 11,
+                fontSize: 14,
+                color: '#1F2421',
+              }}
             />
           </View>
         </View>
       </View>
 
-      <View className="mt-4 rounded-2xl bg-stone-50 p-3.5">
-        <Text className="text-xs font-semibold text-stone-800">
+      {/* Impostazioni Privacy di Default */}
+      <View
+        style={{
+          marginTop: 16,
+          borderRadius: 16,
+          borderWidth: 1,
+          borderColor: '#EAE4DC',
+          backgroundColor: '#FAF8F5',
+          padding: 14,
+          gap: 4,
+        }}
+      >
+        <Text style={{ fontSize: 13, fontWeight: '600', color: '#1F2421' }}>
           Impostazioni Privacy di Default
         </Text>
-        <Text className="mt-1 text-xs text-stone-600">
-          • Cerchie ristrette: Privato (solo tu){'\n'}
-          • Community anonima: Disattivata{'\n'}
-          • Diario e note cliniche: Mai condivisibili
+        <Text style={{ fontSize: 12, lineHeight: 18, color: '#59605B' }}>
+          {'• Cerchie ristrette: Privato (solo tu)\n• Community anonima: Disattivata\n• Diario e note cliniche: Mai condivisibili'}
         </Text>
       </View>
 
-      <View className="mt-4 flex-row items-center justify-between gap-3 rounded-2xl border border-stone-200 p-3.5">
-        <View className="flex-1">
-          <Text className="text-xs font-semibold text-stone-900">
+      {/* Consenso esplicito */}
+      <View
+        style={{
+          marginTop: 14,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
+          borderRadius: 16,
+          borderWidth: 1,
+          borderColor: healthDataAccepted ? '#5E7A6A' : '#EAE4DC',
+          backgroundColor: healthDataAccepted ? '#ECF2EC' : '#FAF8F5',
+          padding: 14,
+        }}
+      >
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={{ fontSize: 13, fontWeight: '600', color: '#1F2421' }}>
             Consenso dati personali sul ciclo
           </Text>
-          <Text className="mt-0.5 text-xs text-stone-600">
+          <Text style={{ fontSize: 12, lineHeight: 17, color: '#59605B' }}>
             Acconsento al salvataggio privato dei miei dati sul ciclo per calcolare fasi e goal.
           </Text>
         </View>
@@ -116,24 +210,47 @@ export function PrivacyOnboardingForm({
           testID="onboarding-consent-switch"
           value={healthDataAccepted}
           onValueChange={setHealthDataAccepted}
+          trackColor={{ false: '#EAE4DC', true: '#5E7A6A' }}
         />
       </View>
 
+      {/* Error banner */}
       {errorMessage ? (
-        <Text testID="onboarding-error-text" className="mt-3 text-xs font-medium text-rose-700">
-          {errorMessage}
-        </Text>
+        <View
+          style={{
+            marginTop: 14,
+            backgroundColor: '#FFEDE9',
+            borderWidth: 1,
+            borderColor: '#D96B52',
+            borderRadius: 16,
+            padding: 12,
+          }}
+        >
+          <Text
+            testID="onboarding-error-text"
+            style={{ color: '#611203', fontSize: 12, fontWeight: '600' }}
+          >
+            {errorMessage}
+          </Text>
+        </View>
       ) : null}
 
-      <View className="mt-5 gap-2">
+      {/* Buttons */}
+      <View style={{ marginTop: 20, gap: 10 }}>
         <Pressable
           testID="onboarding-submit-button"
           disabled={busy}
           onPress={handleSubmit}
           accessibilityRole="button"
-          className="items-center rounded-2xl bg-rose-700 py-3"
+          style={{
+            alignItems: 'center',
+            borderRadius: 9999,
+            backgroundColor: '#5E7A6A',
+            paddingVertical: 14,
+            opacity: busy ? 0.6 : 1,
+          }}
         >
-          <Text className="text-sm font-semibold text-white">
+          <Text style={{ fontSize: 14, fontWeight: '600', color: '#FFFFFF' }}>
             {busy ? 'Salvataggio...' : 'Completa Profilo Privato'}
           </Text>
         </Pressable>
@@ -142,9 +259,19 @@ export function PrivacyOnboardingForm({
           testID="onboarding-signout-button"
           disabled={busy}
           onPress={() => void onSignOut()}
-          className="items-center rounded-2xl py-2"
+          accessibilityRole="button"
+          style={{
+            alignItems: 'center',
+            borderRadius: 9999,
+            backgroundColor: '#F2F0ED',
+            borderWidth: 1,
+            borderColor: '#EAE4DC',
+            paddingVertical: 11,
+          }}
         >
-          <Text className="text-xs font-medium text-stone-600">Esci</Text>
+          <Text style={{ fontSize: 13, fontWeight: '600', color: '#59605B' }}>
+            Esci
+          </Text>
         </Pressable>
       </View>
     </View>

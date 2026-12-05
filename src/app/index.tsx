@@ -98,11 +98,12 @@ const lastPeriodStartDate = cycleLogs.length ? cycleLogs[cycleLogs.length-1].sta
           <Text className="text-xs font-semibold uppercase tracking-widest text-rose-700">
             Oggi · Privacy by Design
           </Text>
-          <Text className="text-2xl font-bold text-stone-900">
-            {profile?.displayName
-              ? `Ciao ${profile.displayName}, il tuo ritmo di oggi`
-              : 'Il tuo ritmo di oggi'}
-          </Text>
+<View className="flex-row items-center mb-4">
+            <Text className="text-2xl font-bold text-charcoal mr-2">{profile?.displayName ? `Ciao ${profile.displayName}, il tuo ritmo di oggi` : 'Il tuo ritmo di oggi'}</Text>
+            <View className="bg-subtle-surface border border-warm-border rounded-full px-gutter-md py-gutter-xs">
+            <Text className="text-sm text-charcoal">{referenceDate}</Text>
+          </View>
+        </View>
           <Text className="text-sm text-stone-600">
             Dati sensibili privati di default. Puoi esplorare le fasi del ciclo e verificare cosa verrebbe condiviso con le tue cerchie.
           </Text>
