@@ -1,6 +1,6 @@
 # Project Context — Cycle Social App
 
-Ultimo aggiornamento: 2026-12-03
+Ultimo aggiornamento: 2026-12-05
 
 ## 1. Visione & Obiettivo Prodotto
 Applicazione mobile/web per le donne dedicata a:

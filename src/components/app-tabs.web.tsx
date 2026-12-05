@@ -1,12 +1,11 @@
 import {
-  Tabs,
   TabList,
-  TabTrigger,
-  TabSlot,
-  TabTriggerSlotProps,
   TabListProps,
+  Tabs,
+  TabSlot,
+  TabTrigger,
+  TabTriggerSlotProps,
 } from 'expo-router/ui';
-import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 export default function AppTabs() {
@@ -75,3 +74,41 @@ export function StitchTabButton({
         backgroundColor: isFocused ? activeBg : 'transparent',
         opacity: pressed ? 0.75 : 1,
       })}
+    >
+      <Text style={{ fontSize: 16, color, marginBottom: 2 }}>{symbol}</Text>
+      <Text
+        style={{
+          fontSize: 11,
+          fontWeight: isFocused ? '700' : '500',
+          color,
+        }}
+      >
+        {children}
+      </Text>
+    </Pressable>
+  );
+}
+
+export function StitchBottomNav({ children, style }: TabListProps) {
+  return (
+    <View
+      style={[
+        {
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-around',
+          backgroundColor: '#FFFFFF',
+          borderTopWidth: 1,
+          borderTopColor: '#ECE7DF',
+          paddingHorizontal: 12,
+          paddingTop: 8,
+          paddingBottom: 12,
+          gap: 6,
+        },
+        style,
+      ]}
+    >
+      {children}
+    </View>
+  );
+}
