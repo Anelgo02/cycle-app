@@ -1,11 +1,12 @@
 import {
-  TabList,
-  TabListProps,
   Tabs,
-  TabSlot,
+  TabList,
   TabTrigger,
+  TabSlot,
   TabTriggerSlotProps,
+  TabListProps,
 } from 'expo-router/ui';
+import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 export default function AppTabs() {
@@ -26,13 +27,11 @@ export default function AppTabs() {
             </StitchTabButton>
           </TabTrigger>
 
-          {/* Sblocca nella Slice 3 quando creiamo src/app/circles.tsx:
           <TabTrigger name="circles" href="/circles" asChild>
             <StitchTabButton symbol="◎" accent="sage">
               Cerchie
             </StitchTabButton>
           </TabTrigger>
-          */}
 
           <TabTrigger name="profile" href="/profile" asChild>
             <StitchTabButton symbol="⚙" accent="sage">
@@ -76,49 +75,3 @@ export function StitchTabButton({
         backgroundColor: isFocused ? activeBg : 'transparent',
         opacity: pressed ? 0.75 : 1,
       })}
-    >
-      <Text style={{ fontSize: 16, lineHeight: 20, color }}>{symbol}</Text>
-      <Text
-        style={{
-          marginTop: 2,
-          fontSize: 12,
-          lineHeight: 16,
-          fontWeight: isFocused ? '600' : '500',
-          color,
-        }}
-      >
-        {children}
-      </Text>
-    </Pressable>
-  );
-}
-
-export function StitchBottomNav(props: TabListProps) {
-  return (
-    <View
-      {...props}
-      style={{
-        width: '100%',
-        backgroundColor: '#FFFFFF',
-        borderTopWidth: 1,
-        borderTopColor: '#EAE4DC',
-        paddingVertical: 8,
-        paddingHorizontal: 16,
-        alignItems: 'center',
-      }}
-    >
-      <View
-        style={{
-          width: '100%',
-          maxWidth: 480,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-around',
-          gap: 8,
-        }}
-      >
-        {props.children}
-      </View>
-    </View>
-  );
-}

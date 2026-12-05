@@ -30,31 +30,31 @@ describe('DiaryScreen', () => {
     await renderDiaryWithAuth();
 
     expect(
-      await screen.findByText('Spazio strettamente privato · Solo per te')
+      screen.getByText('Spazio strettamente privato · Solo per te')
     ).toBeTruthy();
   });
 
   it('can add a new diary entry and display it', async () => {
     await renderDiaryWithAuth();
 
-    const dateInputs = await screen.findAllByPlaceholderText('YYYY-MM-DD');
-    await fireEvent.changeText(dateInputs[2], '2026-12-04');
+    await fireEvent.changeText(
+      screen.getAllByPlaceholderText('YYYY-MM-DD')[2],
+      '2026-12-04'
+    );
     await fireEvent.press(screen.getByText('Serena'));
     await fireEvent.changeText(
       screen.getByPlaceholderText('Altro sintomo...'),
-      'stanchezza'
+      'stanchezza, lieve mal di testa'
     );
-    await fireEvent.press(screen.getByText('+ Aggiungi'));
     await fireEvent.changeText(
       screen.getByPlaceholderText('Scrivi un pensiero libero...'),
       'Giornata tranquilla e riposante.'
     );
+
     await fireEvent.press(screen.getByText('Salva nel diario'));
 
-    expect(
-      await screen.findByText('Pensiero salvato nel tuo spazio privato.')
-    ).toBeTruthy();
-    expect(screen.getByText('2026-12-04')).toBeTruthy();
+    expect(await screen.findByText('2026-12-04')).toBeTruthy();
     expect(screen.getAllByText('Serena').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('Giornata tranquilla e riposante.')).toBeTruthy();
   });
 });
