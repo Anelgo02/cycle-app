@@ -4,59 +4,34 @@ import { AuthProvider } from '@/features/auth/AuthContext';
 import { LocalDemoAuthService } from '@/features/auth/authService';
 import { InMemoryProfileRepository } from '@/features/auth/profileRepository';
 import { TrackingProvider } from '@/features/tracking/TrackingContext';
-import DiaryScreen from '../diary';
+import ProfileScreen from '../profile';
 
-async function renderDiaryWithAuth(authenticated = true) {
-  const authService = new LocalDemoAuthService();
-  if (authenticated) {
-    await authService.signUpWithEmail('maya@example.com', 'password123');
-  }
+function createAuthenticatedDemoAuthService() {
+  const demoUser = { id: 'user-demo-1', email: 'maya@example.com' };
+  return new LocalDemoAuthService(demoUser);
+}
 
+async function renderProfileWithAuth(authenticated = true) {
+  const authService = authenticated ? createAuthenticatedDemoAuthService() : new LocalDemoAuthService();
+  if (authenticated && !authService.getSessionUser) { /* no-op */ }
   return render(
-    <AuthProvider
-      authService={authService}
-      profileRepository={new InMemoryProfileRepository()}
-    >
+    <AuthProvider authService={authService} profileRepository={new InMemoryProfileRepository()}>
       <TrackingProvider>
-        <DiaryScreen />
+        <ProfileScreen />
       </TrackingProvider>
-    </AuthProvider>
+    </AuthProvider>,
   );
 }
 
-describe('DiaryScreen', () => {
-  it('shows privacy banner text', async () => {
-    await renderDiaryWithAuth();
-
-    expect(
-      screen.getByText('Spazio strettamente privato — visibile solo a te')
-    ).toBeTruthy();
+describe('ProfileScreen', () => {
+  it('shows sign‑up form when signed out', async () => {
+    await renderProfileWithAuth(false);
+    expect(screen.getByText(/Crea il tuo spazio privato/i)).toBeTruthy();
   });
 
-  it('can add a new diary entry and display it', async () => {
-    await renderDiaryWithAuth(true);
-
-    await fireEvent.changeText(
-      screen.getByPlaceholderText('Data (YYYY-MM-DD)'),
-      '2026-12-04'
-    );
-    await fireEvent.changeText(
-      screen.getByPlaceholderText('Umore / Mood'),
-      'serene'
-    );
-    await fireEvent.changeText(
-      screen.getByPlaceholderText('Tag sintomi (comma)'),
-      'stanchezza, lieve mal di testa'
-    );
-    await fireEvent.changeText(
-      screen.getByPlaceholderText('Riflessione'),
-      'Giornata tranquilla e riposante.'
-    );
-
-    await fireEvent.press(screen.getByText('Aggiungi Voce'));
-
-    expect(await screen.findByText('2026-12-04')).toBeTruthy();
-    expect(screen.getByText('serene')).toBeTruthy();
-    expect(screen.getByText('Giornata tranquilla e riposante.')).toBeTruthy();
+  it('renders privacy banner after authentication', async () => {
+    await renderProfileWithAuth(true);
+    expect(screen.getByText(/Privacy-first · Controllo completo dei tuoi dati/i)).toBeTruthy();
+    expect(screen.queryByText('Profilo')).not.toBeNull();
   });
 });

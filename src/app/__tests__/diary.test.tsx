@@ -8,8 +8,8 @@ import { TrackingProvider } from '@/features/tracking/TrackingContext';
 import DiaryScreen from '../diary';
 
 function createAuthenticatedDemoAuthService(): AuthService {
-const demoUser = { id: 'user-demo-1', email: 'maya@example.com' };
-return new LocalDemoAuthService(demoUser);
+  const demoUser = { id: 'user-demo-1', email: 'maya@example.com' };
+  return new LocalDemoAuthService(demoUser);
 }
 
 function renderDiaryWithAuth() {
@@ -30,34 +30,31 @@ describe('DiaryScreen', () => {
     await renderDiaryWithAuth();
 
     expect(
-      screen.getByText('Spazio strettamente privato — visibile solo a te')
+      await screen.findByText('Spazio strettamente privato · Solo per te')
     ).toBeTruthy();
   });
 
   it('can add a new diary entry and display it', async () => {
     await renderDiaryWithAuth();
 
+    const dateInputs = await screen.findAllByPlaceholderText('YYYY-MM-DD');
+    await fireEvent.changeText(dateInputs[2], '2026-12-04');
+    await fireEvent.press(screen.getByText('Serena'));
     await fireEvent.changeText(
-      screen.getByPlaceholderText('Data inizio (YYYY-MM-DD)'),
-      '2026-12-04'
+      screen.getByPlaceholderText('Altro sintomo...'),
+      'stanchezza'
     );
+    await fireEvent.press(screen.getByText('+ Aggiungi'));
     await fireEvent.changeText(
-      screen.getByPlaceholderText('Umore / Mood'),
-      'serene'
-    );
-    await fireEvent.changeText(
-      screen.getByPlaceholderText('Tag sintomi (comma)'),
-      'stanchezza, lieve mal di testa'
-    );
-    await fireEvent.changeText(
-      screen.getByPlaceholderText('Riflessione'),
+      screen.getByPlaceholderText('Scrivi un pensiero libero...'),
       'Giornata tranquilla e riposante.'
     );
-
     await fireEvent.press(screen.getByText('Salva nel diario'));
 
-    expect(await screen.findByText('2026-12-04')).toBeTruthy();
-    expect(screen.getByText('serene')).toBeTruthy();
-    expect(screen.getByText('Giornata tranquilla e riposante.')).toBeTruthy();
+    expect(
+      await screen.findByText('Pensiero salvato nel tuo spazio privato.')
+    ).toBeTruthy();
+    expect(screen.getByText('2026-12-04')).toBeTruthy();
+    expect(screen.getAllByText('Serena').length).toBeGreaterThanOrEqual(2);
   });
 });
