@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { ActivityIndicator, Button, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useGoals } from '@/features/goals/GoalsContext';
-import type { GoalCategory, CyclePhase } from '@/domain/goals/types';
+// Removed goals context import
+// Removed unused goal types
 
 import { AuthForm } from '@/components/auth/AuthForm';
 import { PrivacyOnboardingForm } from '@/components/auth/PrivacyOnboardingForm';
@@ -11,10 +11,8 @@ import { PrivacyProfileCard } from '@/components/auth/PrivacyProfileCard';
 import { useAuth } from '@/features/auth/AuthContext';
 
 export default function ProfileScreen() {
-  const { goals, addGoal, toggleGoalActive, removeGoal } = useGoals();
-  const [newGoalTitle, setNewGoalTitle] = React.useState('');
-  const [newGoalCategory, setNewGoalCategory] = React.useState<GoalCategory>('energia');
-  const [newGoalPhases, setNewGoalPhases] = React.useState<CyclePhase[]>([]);
+  // Goals context removed
+// Goal form state removed
 
   const {
     status,

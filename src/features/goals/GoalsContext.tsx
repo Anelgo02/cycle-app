@@ -1,20 +1,19 @@
 import React, { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/features/auth/AuthContext';
-import type { WellnessGoal, GoalCheckIn } from '@/domain/goals/types';
-import { validateGoalTitle } from '@/domain/goals/goalEngine';
-import type { GoalCategory, CyclePhase } from '@/domain/goals/types';
+import type { CycleGoal, EnergyMatch, GoalStatus } from '@/domain/goals/types';
+import type { CyclePhase } from '@/domain/goals/types';
+// Removed validateGoalTitle import
 import { InMemoryGoalsRepository } from './goalsRepository';
 
 export interface GoalsContextValue {
-  goals: WellnessGoal[];
-  checkIns: GoalCheckIn[];
+  goals: CycleGoal[];
   isLoading: boolean;
   feedbackMessage: string | null;
   errorMessage: string | null;
-  addGoal(input: { title: string; category: GoalCategory; preferredPhases: CyclePhase[] }): Promise<boolean>;
-  toggleGoalActive(goalId: string, isActive: boolean): Promise<void>;
+  addGoal(input: { title: string; note: string; phase: CyclePhase; energyMatch: EnergyMatch }): Promise<boolean>;
+  setGoalStatus(goalId: string, nextStatus: GoalStatus): Promise<void>;
+  adaptGoalToPhase(goalId: string, currentPhase: CyclePhase): Promise<void>;
   removeGoal(goalId: string): Promise<void>;
-  toggleCheckInForDate(goalId: string, date: string): Promise<void>;
 }
 
 const GoalsContext = createContext<GoalsContextValue | null>(null);
@@ -27,8 +26,7 @@ export interface GoalsProviderProps {
 export function GoalsProvider({ children, repository }: GoalsProviderProps) {
   const auth = useAuth();
   const repo = useMemo(() => repository ?? new InMemoryGoalsRepository(), []);
-  const [goals, setGoals] = useState<WellnessGoal[]>([]);
-  const [checkIns, setCheckIns] = useState<GoalCheckIn[]>([]);
+  const [goals, setGoals] = useState<CycleGoal[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -36,18 +34,13 @@ export function GoalsProvider({ children, repository }: GoalsProviderProps) {
   const loadData = useCallback(async () => {
     if (!auth.user) {
       setGoals([]);
-      setCheckIns([]);
       setIsLoading(false);
       return;
     }
     setIsLoading(true);
     try {
-      const [loadedGoals, loadedCheckIns] = await Promise.all([
-        repo.listGoals(auth.user.id),
-        repo.listCheckIns(auth.user.id),
-      ]);
+      const loadedGoals = await repo.listGoals(auth.user.id);
       setGoals(loadedGoals.map((g) => ({ ...g })));
-      setCheckIns(loadedCheckIns.map((c) => ({ ...c })));
     } catch (e) {
       setErrorMessage('Errore caricamento obiettivi');
     } finally {
@@ -59,31 +52,36 @@ export function GoalsProvider({ children, repository }: GoalsProviderProps) {
     loadData();
   }, [loadData]);
 
-  const addGoal = useCallback(async ({ title, category, preferredPhases }: { title: string; category: GoalCategory; preferredPhases: CyclePhase[] }) => {
+  const addGoal = useCallback(async ({ title, note, phase, energyMatch }: { title: string; note: string; phase: CyclePhase; energyMatch: EnergyMatch }) => {
     if (!auth.user) return false;
-    const validation = validateGoalTitle(title);
-    if (!validation.valid) {
-      setErrorMessage(validation.error ?? 'Titolo non valido');
-      return false;
-    }
     try {
-      const newGoal = await repo.createGoal({ userId: auth.user.id, title: validation.normalizedTitle!, category, preferredPhases });
+      const newGoal = await repo.createGoal(auth.user.id, { title, note, phase, energyMatch });
       setGoals((prev) => [...prev, { ...newGoal }]);
       setFeedbackMessage('Obiettivo aggiunto');
       return true;
-    } catch (e) {
-      setErrorMessage('Errore creazione obiettivo');
+    } catch (err: any) {
+      setErrorMessage(err.message);
       return false;
     }
   }, [auth.user, repo]);
 
-  const toggleGoalActive = useCallback(async (goalId: string, isActive: boolean) => {
+  const setGoalStatus = useCallback(async (goalId: string, nextStatus: GoalStatus) => {
     if (!auth.user) return;
     try {
-      const updated = await repo.toggleGoalActive(auth.user.id, goalId, isActive);
+      const updated = await repo.updateGoalStatus(auth.user.id, goalId, nextStatus);
       setGoals((prev) => prev.map((g) => (g.id === goalId ? { ...updated } : g)));
     } catch (e) {
       setErrorMessage('Errore aggiornamento stato obiettivo');
+    }
+  }, [auth.user, repo]);
+
+  const adaptGoalToPhase = useCallback(async (goalId: string, currentPhase: CyclePhase) => {
+    if (!auth.user) return;
+    try {
+      const updated = await repo.adaptGoalPhase(auth.user.id, goalId, currentPhase);
+      setGoals((prev) => prev.map((g) => (g.id === goalId ? { ...updated } : g)));
+    } catch (e) {
+      setErrorMessage('Errore adattamento obiettivo');
     }
   }, [auth.user, repo]);
 
@@ -98,33 +96,16 @@ export function GoalsProvider({ children, repository }: GoalsProviderProps) {
     }
   }, [auth.user, repo]);
 
-  const toggleCheckInForDate = useCallback(async (goalId: string, date: string) => {
-    if (!auth.user) return;
-    try {
-      const { completed } = await repo.toggleGoalCheckInForDate(auth.user.id, goalId, date);
-      setCheckIns((prev) => {
-        if (completed) {
-          const newCheckIn: GoalCheckIn = { id: crypto.randomUUID(), goalId, userId: auth.user!.id, date };
-          return [...prev, newCheckIn];
-        }
-        return prev.filter((c) => !(c.goalId === goalId && c.date === date));
-      });
-    } catch (e) {
-      setErrorMessage('Errore check‑in');
-    }
-  }, [auth.user, repo]);
-
   const value = useMemo(() => ({
     goals,
-    checkIns,
     isLoading,
     feedbackMessage,
     errorMessage,
     addGoal,
-    toggleGoalActive,
+    setGoalStatus,
+    adaptGoalToPhase,
     removeGoal,
-    toggleCheckInForDate,
-  }), [goals, checkIns, isLoading, feedbackMessage, errorMessage, addGoal, toggleGoalActive, removeGoal, toggleCheckInForDate]);
+  }), [goals, isLoading, feedbackMessage, errorMessage, addGoal, setGoalStatus, adaptGoalToPhase, removeGoal]);
 
   return <GoalsContext.Provider value={value}>{children}</GoalsContext.Provider>;
 }

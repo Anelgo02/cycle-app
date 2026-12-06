@@ -1,86 +1,85 @@
-import type { WellnessGoal, GoalCheckIn } from '@/domain/goals/types';
-import type { GoalCategory, CyclePhase } from '@/domain/goals/types';
+import type { CycleGoal, EnergyMatch, GoalStatus } from '@/domain/goals/types';
+import type { CyclePhase } from '@/domain/goals/types';
+import { createCycleGoal, transitionGoalStatus, adaptGoalToCurrentPhase } from '@/domain/goals/goalsEngine';
 
 export interface GoalsRepository {
-  listGoals(userId: string): Promise<WellnessGoal[]>;
-  createGoal(input: {
-    userId: string;
-    title: string;
-    category: GoalCategory;
-    preferredPhases: CyclePhase[];
-  }): Promise<WellnessGoal>;
-  toggleGoalActive(userId: string, goalId: string, isActive: boolean): Promise<WellnessGoal>;
+  listGoals(userId: string): Promise<CycleGoal[]>;
+  createGoal(userId: string, input: { title: string; note: string; phase: CyclePhase; energyMatch: EnergyMatch }): Promise<CycleGoal>;
+  updateGoalStatus(userId: string, goalId: string, nextStatus: GoalStatus): Promise<CycleGoal>;
+  adaptGoalPhase(userId: string, goalId: string, currentPhase: CyclePhase): Promise<CycleGoal>;
   deleteGoal(userId: string, goalId: string): Promise<void>;
-  listCheckIns(userId: string): Promise<GoalCheckIn[]>;
-  toggleGoalCheckInForDate(userId: string, goalId: string, date: string): Promise<{ completed: boolean }>;
 }
 
 export class InMemoryGoalsRepository implements GoalsRepository {
-  private readonly goals = new Map<string, WellnessGoal[]>();
-  private readonly checkIns = new Map<string, GoalCheckIn[]>();
+  private readonly goals = new Map<string, CycleGoal[]>();
 
   constructor() {
     // Prepopulate demo data for user-demo-1
     const demoUserId = 'user-demo-1';
     const now = new Date().toISOString();
-    const demoGoals: WellnessGoal[] = [
-      {
+    const demoGoals: CycleGoal[] = [
+      createCycleGoal({
         id: crypto.randomUUID(),
-        userId: demoUserId,
-        title: 'Riposo extra senza sensi di colpa',
-        category: 'riposo' as any,
-        preferredPhases: ['menstrual', 'luteal'] as any,
-        isActive: true,
-        createdAt: now,
-      },
-      {
+        title: 'Spostare una riunione o impegno non urgente',
+        note: 'Proteggi il tuo ritmo quando il corpo chiede lentezza.',
+        phase: 'menstrual',
+        energyMatch: 'low',
+        nowIso: now,
+      }),
+      createCycleGoal({
         id: crypto.randomUUID(),
-        userId: demoUserId,
-        title: 'Camminata leggera all’aperto',
-        category: 'movimento' as any,
-        preferredPhases: ['follicular', 'ovulatory'] as any,
-        isActive: true,
-        createdAt: now,
-      },
-      {
+        title: 'Camminata esplorativa di 25 minuti all’aria aperta',
+        note: 'Movimento leggero per accompagnare la risalita energetica.',
+        phase: 'follicular',
+        energyMatch: 'medium',
+        nowIso: now,
+      }),
+      createCycleGoal({
         id: crypto.randomUUID(),
-        userId: demoUserId,
-        title: 'Idratazione e respiro lento',
-        category: 'energia' as any,
-        preferredPhases: [] as any,
-        isActive: true,
-        createdAt: now,
-      },
+        title: 'Rituale di ascolto guidato',
+        note: 'Pianifica un momento di pausa per ascoltare te stesso.',
+        phase: 'luteal',
+        energyMatch: 'medium',
+        nowIso: now,
+      }),
     ];
     this.goals.set(demoUserId, demoGoals.map(g => ({ ...g } )));
   }
 
-  async listGoals(userId: string): Promise<WellnessGoal[]> {
+  async listGoals(userId: string): Promise<CycleGoal[]> {
     return (this.goals.get(userId) ?? []).map(g => ({ ...g }));
   }
 
-  async createGoal(input: { userId: string; title: string; category: GoalCategory; preferredPhases: CyclePhase[] }): Promise<WellnessGoal> {
-    const { userId, title, category, preferredPhases } = input;
-    const newGoal: WellnessGoal = {
+  async createGoal(userId: string, input: { title: string; note: string; phase: CyclePhase; energyMatch: EnergyMatch }): Promise<CycleGoal> {
+    const newGoal = createCycleGoal({
       id: crypto.randomUUID(),
-      userId,
-      title,
-      category,
-      preferredPhases,
-      isActive: true,
-      createdAt: new Date().toISOString(),
-    };
+      title: input.title,
+      note: input.note,
+      phase: input.phase,
+      energyMatch: input.energyMatch,
+      nowIso: new Date().toISOString(),
+    });
     const arr = this.goals.get(userId) ?? [];
     arr.push(newGoal);
     this.goals.set(userId, arr.map(g => ({ ...g })));
     return { ...newGoal };
   }
 
-  async toggleGoalActive(userId: string, goalId: string, isActive: boolean): Promise<WellnessGoal> {
+  async updateGoalStatus(userId: string, goalId: string, nextStatus: GoalStatus): Promise<CycleGoal> {
     const arr = this.goals.get(userId) ?? [];
     const idx = arr.findIndex(g => g.id === goalId);
     if (idx === -1) throw new Error('Goal not found');
-    const updated = { ...arr[idx], isActive };
+    const updated = transitionGoalStatus(arr[idx], nextStatus, new Date().toISOString());
+    arr.splice(idx, 1, updated);
+    this.goals.set(userId, arr.map(g => ({ ...g })));
+    return { ...updated };
+  }
+
+  async adaptGoalPhase(userId: string, goalId: string, currentPhase: CyclePhase): Promise<CycleGoal> {
+    const arr = this.goals.get(userId) ?? [];
+    const idx = arr.findIndex(g => g.id === goalId);
+    if (idx === -1) throw new Error('Goal not found');
+    const updated = adaptGoalToCurrentPhase(arr[idx], currentPhase, new Date().toISOString());
     arr.splice(idx, 1, updated);
     this.goals.set(userId, arr.map(g => ({ ...g })));
     return { ...updated };
@@ -90,28 +89,5 @@ export class InMemoryGoalsRepository implements GoalsRepository {
     const arr = this.goals.get(userId) ?? [];
     const newArr = arr.filter(g => g.id !== goalId);
     this.goals.set(userId, newArr.map(g => ({ ...g })));
-  }
-
-  async listCheckIns(userId: string): Promise<GoalCheckIn[]> {
-    return (this.checkIns.get(userId) ?? []).map(ci => ({ ...ci }));
-  }
-
-  async toggleGoalCheckInForDate(userId: string, goalId: string, date: string): Promise<{ completed: boolean }> {
-    const arr = this.checkIns.get(userId) ?? [];
-    const existingIdx = arr.findIndex(ci => ci.goalId === goalId && ci.date === date);
-    if (existingIdx !== -1) {
-      arr.splice(existingIdx, 1);
-      this.checkIns.set(userId, arr.map(ci => ({ ...ci })));
-      return { completed: false };
-    }
-    const newCheckIn: GoalCheckIn = {
-      id: crypto.randomUUID(),
-      goalId,
-      userId,
-      date,
-    };
-    arr.push(newCheckIn);
-    this.checkIns.set(userId, arr.map(ci => ({ ...ci })));
-    return { completed: true };
   }
 }

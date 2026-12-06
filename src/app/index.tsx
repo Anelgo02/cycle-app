@@ -3,8 +3,8 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTracking } from '@/features/tracking/TrackingContext';
-import { useGoals } from '@/features/goals/GoalsContext';
-import { getPhaseAlignedGoals, countGentleCheckIns } from '@/domain/goals/goalEngine';
+// Removed Goals import
+// Removed goal engine imports
 
 import { PhaseOverviewCard } from '@/components/cycle/PhaseOverviewCard';
 import {
@@ -29,9 +29,10 @@ export default function HomeScreen() {
   // Derive last period start date from tracking logs or fallback to default
   const { cycleLogs, addCycleLog } = useTracking();
 
-  const { goals: allGoals, checkIns, toggleCheckInForDate } = useGoals();
+  // Goals context removed for this screen
   // Compute goals aligned to current phase after snapshot is available
-const alignedGoals = useMemo(() => getPhaseAlignedGoals(allGoals, snapshot?.phase ?? 'follicular'), [allGoals, snapshot?.phase]);
+// will be computed after snapshot is available
+
 
 const lastPeriodStartDate = cycleLogs.length ? cycleLogs[cycleLogs.length-1].startDate : addDaysToIsoDate(todayIso, -7);
   const [previewVisibility, setPreviewVisibility] = useState<SharingVisibility | null>(null);
@@ -59,6 +60,7 @@ const lastPeriodStartDate = cycleLogs.length ? cycleLogs[cycleLogs.length-1].sta
       ),
     [cycleLength, lastPeriodStartDate, periodLength, referenceDate]
   );
+
 
   const circleProjection = useMemo(
     () => createCircleProjection(snapshot, visibility, 'need_empathy'),
@@ -122,32 +124,6 @@ const lastPeriodStartDate = cycleLogs.length ? cycleLogs[cycleLogs.length-1].sta
             visibility={visibility}
             onToggleVisibility={handleToggleVisibility}
           />
-
-        {/* Intenzioni per questa fase */}
-        <View className="rounded-2xl border border-stone-200 bg-white p-4">
-          <Text className="text-xs font-semibold uppercase tracking-wider text-stone-500">Intenzioni per questa fase</Text>
-          {alignedGoals.map((goal) => {
-            const isActive = goal.isActive;
-            const recommended = goal.isRecommendedForPhase;
-            if (!isActive || !recommended) return null;
-            const hasCheckInToday = checkIns.some((ci) => ci.goalId === goal.id && ci.date === todayIso);
-            const count = countGentleCheckIns(goal.id, checkIns);
-            return (
-              <View key={goal.id} className="border-b border-stone-100 py-2">
-                <View className="flex-row items-center justify-between">
-                  <Text className="text-sm font-medium">{goal.title}</Text>
-                  <Pressable
-                    onPress={() => toggleCheckInForDate(goal.id, todayIso)}
-                    className="rounded-full border border-stone-300 px-2 py-0.5"
-                  >
-                    <Text className="text-xs">{hasCheckInToday ? 'Fatto oggi' : 'Segna fatto oggi'}</Text>
-                  </Pressable>
-                </View>
-                <Text className="text-sm text-stone-600 mt-1">{count} momento{count !== 1 ? 'i' : ''} dedicato</Text>
-              </View>
-            );
-          })}
-        </View>
 
         <View className="rounded-2xl border border-stone-200 bg-white p-4">
           <Text className="text-xs font-semibold uppercase tracking-wider text-stone-500">

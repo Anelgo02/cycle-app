@@ -8,8 +8,8 @@ import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import AppTabs from '@/components/app-tabs';
 import { AuthProvider } from '@/features/auth/AuthContext';
 import { CirclesProvider } from '@/features/circles/CirclesContext';
-import { TrackingProvider } from '@/features/tracking/TrackingContext';
 import { GoalsProvider } from '@/features/goals/GoalsContext';
+import { TrackingProvider } from '@/features/tracking/TrackingContext';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -24,6 +24,7 @@ export default function TabLayout() {
           <AnimatedSplashOverlay />
           <AppTabs />
         </ThemeProvider>
+          </GoalsProvider>
       </CirclesProvider>
       </TrackingProvider>
     </AuthProvider>

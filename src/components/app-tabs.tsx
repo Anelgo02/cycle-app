@@ -21,6 +21,22 @@ export default function AppTabs() {
     </NativeTabs.Trigger>
 
     <NativeTabs.Trigger name="/diary">
+        <NativeTabs.Trigger.Label>Diario</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          src={require('@/assets/images/tabIcons/diary.png')}
+          renderingMode="template"
+        />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="/goals">
+        <NativeTabs.Trigger.Label>Goal</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          src={require('@/assets/images/tabIcons/goals.png')}
+          renderingMode="template"
+        />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="/profile">
       <NativeTabs.Trigger.Label>Diario</NativeTabs.Trigger.Label>
       <NativeTabs.Trigger.Icon
         src={require('@/assets/images/tabIcons/diary.png')}

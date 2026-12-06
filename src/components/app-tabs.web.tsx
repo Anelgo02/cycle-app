@@ -20,11 +20,17 @@ export default function AppTabs() {
             </StitchTabButton>
           </TabTrigger>
 
-          <TabTrigger name="diary" href="/diary" asChild>
-            <StitchTabButton symbol="✎" accent="sage">
-              Diario
-            </StitchTabButton>
-          </TabTrigger>
+<TabTrigger name="diary" href="/diary" asChild>
+              <StitchTabButton symbol="✎" accent="sage">
+                Diario
+              </StitchTabButton>
+            </TabTrigger>
+
+            <TabTrigger name="goals" href="/goals" asChild>
+              <StitchTabButton symbol="🎯" accent="terracotta">
+                Goal
+              </StitchTabButton>
+            </TabTrigger>
 
           <TabTrigger name="circles" href="/circles" asChild>
             <StitchTabButton symbol="◎" accent="sage">
