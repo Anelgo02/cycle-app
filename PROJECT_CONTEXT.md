@@ -1,6 +1,6 @@
 # Project Context — Cycle Social App
 
-Ultimo aggiornamento: 2026-12-05
+Ultimo aggiornamento: 2026-12-06
 
 ## 1. Visione & Obiettivo Prodotto
 Applicazione mobile/web per le donne dedicata a:
@@ -50,14 +50,14 @@ Applicazione mobile/web per le donne dedicata a:
   - UI & Routing (`src/app/profile.tsx`, `src/components/auth/AuthForm.tsx`, `PrivacyOnboardingForm.tsx`, `PrivacyProfileCard.tsx`, tab `Oggi` e `Profilo` in `src/components/app-tabs.tsx` e `app-tabs.web.tsx`).
 - [x] **Slice 2 – Tracking Ciclo & Diario Privato** (completata e verificata, 57/57 Jest tests green)
   - CRUD `cycle_logs` e nuova tabella `diary_entries` owner-only, UI calendario/sintomi/diario.
-- [ ] **Slice 3 – Goal Sincronizzati con le Fasi (in progress)**
+- [ ] **Slice 3 – Goal Sincronizzati con le Fasi (planned)**
   - Tabella `cycle_goals`, suggerimenti energetici per fase e completamento non punitivo.
 - [x] **Slice 4 – Cerchie di Fiducia / Trusted Circles** (completed, integrated with UI Stitch and `CirclesProvider` in `_layout.tsx`)
    - Tabelle `circles`, `circle_memberships`, `circle_invites`, `circle_shared_states`, inviti revocabili e reazioni empatiche.
-- [ ] **Slice 5 – Community Anonima per Fase** (in progress – post anonimi filtrati per fase, pseudonimo, moderazione base)
+- [ ] **Slice 5 – Community Anonima per Fase** (planned)
    - Post anonimi filtrati per fase senza esposizione `user_id`, segnalazione/moderazione base, reazioni empatiche non tossiche.
 
-- [ ] **Slice 6 – Persistenza Reale Supabase & Row-Level Security** (in progress – migrazione SQL e adapter Supabase per tutti i domini).
+- [ ] **Slice 6 – Persistenza Reale Supabase & Row-Level Security** (planned)
 
 ## 6. Mappa File Principali (Slice 0 + Slice 1)
 - `docs/architecture.md` — Principi architetturali e piano slice.

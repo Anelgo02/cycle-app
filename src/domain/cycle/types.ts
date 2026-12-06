@@ -19,15 +19,17 @@ export interface CycleConfigInput {
 
 export interface CycleSnapshot {
   dayInCycle: number;
-  cycleNumber: number;
+  cycleNumber?: number;
   isPredicted: boolean;
   phase: CyclePhase;
   cycleLength: number;
-  periodLength: number;
+  periodLength?: number;
   daysUntilNextPeriod: number;
-  nextPeriodStartDate: string;
-  phaseProgress: number;
+  nextPeriodStartDate?: string;
+  phaseProgress?: number;
+  confidence?: 'high' | 'medium' | 'low';
 }
+
 
 export interface PhaseMetadata {
   phase: CyclePhase;

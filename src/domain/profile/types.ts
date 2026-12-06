@@ -15,10 +15,10 @@ export interface UserProfile {
   defaultPeriodLength: number;
   defaultVisibility: SharingVisibility;
   communityOptIn: boolean;
-  privacyPolicyVersion: string;
-  healthDataConsentAt: string | null;
-  onboardingCompletedAt: string | null;
-  createdAt: string;
+  privacyPolicyVersion?: string;
+  healthDataConsentAt?: string | null;
+  onboardingCompletedAt?: string | null;
+  createdAt?: string;
   updatedAt: string;
 }
 
