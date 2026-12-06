@@ -36,13 +36,15 @@ Applicazione mobile/web per le donne dedicata a:
 
 ## 5. Stato Avanzamento Vertical Slices
 - [x] **Slice 0 – Fondamenta & Cycle Engine** (completata)
-  - Scaffolding Expo Router + TypeScript strict + NativeWind v4 + Jest/RNTL + ESLint.
-  - Migrazione `supabase/migrations/202612030001_privacy_foundation.sql` (`cycle_phase`, `sharing_visibility`, `profiles`, `cycle_logs`, RLS strict).
-  - Client & tipi Supabase (`src/lib/supabase/client.ts`, `src/lib/supabase/database.types.ts`, `.env.example`).
-  - Motore puro del ciclo in UTC (`src/domain/cycle/cycleEngine.ts`, `phaseMetadata.ts`, `types.ts`).
-  - Card & Home screen (`src/components/cycle/PhaseOverviewCard.tsx`, `src/app/index.tsx`).
-- [x] **Slice 1 – Auth & Profilo Privacy-First** (completata e verificata)
-  - Migrazione `supabase/migrations/202612030002_auth_profile_privacy.sql`: tracking consenso dati sanitari, trigger `handle_new_user()` private-by-default su `auth.users`, RPC `reset_my_privacy_to_private()`.
+   - Scaffolding Expo Router + TypeScript strict + NativeWind v4 + Jest/RNTL + ESLint.
+   - Migrazione `supabase/migrations/202612030001_privacy_foundation.sql` (`cycle_phase`, `sharing_visibility`, `profiles`, `cycle_logs`, RLS strict).
+   - Client & tipi Supabase (`src/lib/supabase/client.ts`, `src/lib/supabase/database.types.ts`, `.env.example`).
+   - Motore puro del ciclo in UTC (`src/domain/cycle/cycleEngine.ts`, `phaseMetadata.ts`, `types.ts`).
+   - Card & Home screen (`src/components/cycle/PhaseOverviewCard.tsx`, `src/app/index.tsx`).
+- [x] **Slice 1 – Core, Auth, Ciclo & Profilo** (completata e testata)
+   - Logica dominio in `src/domain/cycle` e `src/domain/profile`.
+   - Repositories, context e provider in `src/features/auth`.
+   - UI Stitch screens: `src/app/index.tsx`, `src/app/profile.tsx`.
   - Dominio profilo (`src/domain/profile/types.ts`, `profileValidation.ts`): sanitizzazione nome, validazione coerente durata ciclo/flusso, blocco onboarding senza consenso.
   - Auth & Repository (`src/features/auth/authService.ts`, `profileRepository.ts`, `AuthContext.tsx`): doppia implementazione `Supabase*` e `LocalDemo*`/`InMemory*` con contract tests condivisi.
   - UI & Routing (`src/app/profile.tsx`, `src/components/auth/AuthForm.tsx`, `PrivacyOnboardingForm.tsx`, `PrivacyProfileCard.tsx`, tab `Oggi` e `Profilo` in `src/components/app-tabs.tsx` e `app-tabs.web.tsx`).
@@ -50,11 +52,12 @@ Applicazione mobile/web per le donne dedicata a:
   - CRUD `cycle_logs` e nuova tabella `diary_entries` owner-only, UI calendario/sintomi/diario.
 - [ ] **Slice 3 – Goal Sincronizzati con le Fasi (in progress)**
   - Tabella `cycle_goals`, suggerimenti energetici per fase e completamento non punitivo.
-- [ ] **Slice 4 – Cerchie Ristrette & Amiche Invitate**
-  - Tabelle `circles`, `circle_memberships`, `circle_invites`, `circle_shared_states`, inviti revocabili e reazioni empatiche.
-  - **Supporto cuore in fase mestruale (requisito vincolante)**: quando un'amica vede dalla proiezione della cerchia che un'amica è in fase `menstrual` (con opt-in attivo), può inviare un cuore di supporto; la destinataria riceve una notifica (realtime/in-app + push quando configurato) che attiva un'animazione dedicata con il cuore inviato (senza contatori competitivi o dati clinici nel payload).
-- [ ] **Slice 5 – Community Anonima per Fase**
-  - Post anonimi filtrati per fase senza esposizione `user_id`, segnalazione/moderazione base, reazioni empatiche non tossiche.
+- [x] **Slice 4 – Cerchie di Fiducia / Trusted Circles** (completed, integrated with UI Stitch and `CirclesProvider` in `_layout.tsx`)
+   - Tabelle `circles`, `circle_memberships`, `circle_invites`, `circle_shared_states`, inviti revocabili e reazioni empatiche.
+- [ ] **Slice 5 – Community Anonima per Fase** (in progress – post anonimi filtrati per fase, pseudonimo, moderazione base)
+   - Post anonimi filtrati per fase senza esposizione `user_id`, segnalazione/moderazione base, reazioni empatiche non tossiche.
+
+- [ ] **Slice 6 – Persistenza Reale Supabase & Row-Level Security** (in progress – migrazione SQL e adapter Supabase per tutti i domini).
 
 ## 6. Mappa File Principali (Slice 0 + Slice 1)
 - `docs/architecture.md` — Principi architetturali e piano slice.

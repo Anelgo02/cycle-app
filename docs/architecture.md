@@ -15,6 +15,7 @@
 - **Slice 0 (corrente)**: Scaffolding Expo Router + TypeScript strict + NativeWind + Jest/RNTL, schema Supabase privacy-by-default (`profiles`, `cycle_logs`), Cycle Domain Engine puro con unit test.
 - **Slice 1**: Supabase Auth + Onboarding Privacy-First + Repository contratto/offline per profili.
 - **Slice 2 – Tracking Ciclo & Diario Privato (completata e verificata, 57/57 Jest tests green)**:
-- **Slice 3**: Goal sincronizzati con le fasi del ciclo (adattamento gentile basato su energia/fase).
-- **Slice 4**: Cerchie ristrette & amiche invitate (inviti revocabili, proiezione selettiva, reazioni empatiche, **cuore di supporto** quando un'amica condivide la fase mestruale con notifica e animazione cuore dedicata per chi lo riceve, senza contatori pubblici).
-- **Slice 5**: Community anonima basata sulle fasi (pseudonimi effimeri, segnalazione, reazioni non tossiche).
+- **Slice 3**: Goal sincronizzati con le fasi del ciclo (in progress – tab Intenzioni per fase, check‑in gentili).
+- **Slice 4**: Cerchie di Fiducia / Trusted Circles (completed – UI Stitch, provider, inviti revocabili, reazioni empatiche e supporto cuore).
+- **Slice 5**: Community anonima basata sulle fasi (in progress – post anonimi filtrati per fase, pseudonimo, moderazione base).
+- **Slice 6**: Persistenza Reale Supabase & Row-Level Security (in progress – migrazione SQL e adapter Supabase per tutti i domini).
