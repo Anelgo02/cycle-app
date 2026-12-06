@@ -6,6 +6,7 @@ import { LocalDemoAuthService } from '@/features/auth/authService';
 import { InMemoryProfileRepository } from '@/features/auth/profileRepository';
 import HomeScreen from '../index';
 import { TrackingProvider } from '@/features/tracking/TrackingContext';
+import { GoalsProvider } from '@/features/goals/GoalsContext';
 
 function renderHomeWithAuth() {
   return render(
@@ -13,9 +14,11 @@ function renderHomeWithAuth() {
       authService={new LocalDemoAuthService()}
       profileRepository={new InMemoryProfileRepository()}
     >
-      <TrackingProvider>
-        <HomeScreen />
-      </TrackingProvider>
+      <GoalsProvider>
+        <TrackingProvider>
+          <HomeScreen />
+        </TrackingProvider>
+      </GoalsProvider>
     </AuthProvider>
   );
 }

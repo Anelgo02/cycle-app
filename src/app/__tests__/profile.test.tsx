@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { AuthProvider } from '@/features/auth/AuthContext';
 import { LocalDemoAuthService } from '@/features/auth/authService';
 import { InMemoryProfileRepository } from '@/features/auth/profileRepository';
+import { GoalsProvider } from '@/features/goals/GoalsContext';
 import { TrackingProvider } from '@/features/tracking/TrackingContext';
 import ProfileScreen from '../profile';
 
@@ -14,13 +15,15 @@ function createAuthenticatedDemoAuthService() {
 async function renderProfileWithAuth(authenticated = true) {
   const authService = authenticated ? createAuthenticatedDemoAuthService() : new LocalDemoAuthService();
   if (authenticated && !authService.getSessionUser) { /* no-op */ }
-  return render(
-    <AuthProvider authService={authService} profileRepository={new InMemoryProfileRepository()}>
+return render(
+  <AuthProvider authService={authService} profileRepository={new InMemoryProfileRepository()}>
+    <GoalsProvider>
       <TrackingProvider>
         <ProfileScreen />
       </TrackingProvider>
-    </AuthProvider>,
-  );
+    </GoalsProvider>
+  </AuthProvider>,
+);
 }
 
 describe('ProfileScreen', () => {
