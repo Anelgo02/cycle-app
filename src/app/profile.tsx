@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ActivityIndicator, Button, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import React from 'react';
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Removed goals context import
@@ -102,14 +102,7 @@ export default function ProfileScreen() {
               <Text style={{ fontSize: 12, color: '#5E7A6A' }}>Privato · Solo per te</Text>
             </View>
             {/* Form to add goal */}
-            <View style={{ flexDirection:'row', gap:8, marginVertical:4 }}>
-              <TextInput
-                placeholder="Es. 15 minuti di lettura serale..."
-                value={newGoalTitle}
-                onChangeText={setNewGoalTitle}
-                style={{ borderWidth:1,borderColor:'#ccc',borderRadius:4,paddingHorizontal:8,flexGrow:1 }}
-              />
-            </View>
+
           <PrivacyProfileCard
             user={user}
             profile={profile}

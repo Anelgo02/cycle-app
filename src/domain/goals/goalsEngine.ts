@@ -30,7 +30,7 @@ export const PHASE_GOAL_SUGGESTIONS: Record<CyclePhase, PhaseGoalSuggestion[]> =
   ],
   follicular: [
     {
-      title: 'Buttate giù 3 idee per un progetto che ti incuriosisce',
+      title: 'Butta giù 3 idee per un progetto che ti incuriosisce',
       note: 'La mente è più aperta alle novità e alle connessioni.',
       phase: 'follicular',
       energyMatch: 'medium',
