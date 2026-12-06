@@ -1,5 +1,4 @@
-import React from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Removed goals context import
@@ -96,12 +95,7 @@ export default function ProfileScreen() {
 
         {status === 'authenticated' && user && profile ? (
           <View>
-            {/* Private Goals Section */}
-            <Text style={{ fontSize: 20, fontWeight: '600', marginTop: 24 }}>I miei Goal (Privati)</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginVertical: 8 }}>
-              <Text style={{ fontSize: 12, color: '#5E7A6A' }}>Privato · Solo per te</Text>
-            </View>
-            {/* Form to add goal */}
+
 
           <PrivacyProfileCard
             user={user}
